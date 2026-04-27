@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DANFE — NF-e nº 000.001.247 — Sul Alimentos Ltda.</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --azul:    #004587;
+    --azul-sc: #002D5A;
+    --laranja: #F7941D;
+    --cinza:   #F2F2F2;
+    --borda:   #AAAAAA;
+    --preto:   #1A1A1A;
+    --medio:   #444444;
+    --suave:   #888888;
+    --verm:    #A32D2D;
+    --verde:   #0F6E56;
+    --branco:  #FFFFFF;
+  }
+
+  body {
+    font-family: 'Barlow', sans-serif;
+    font-size: 11px;
+    color: var(--preto);
+    background: #e8e8e8;
+    padding: 16px;
+  }
+
+  .danfe {
+    width: 210mm;
+    min-height: 297mm;
+    background: white;
+    margin: 0 auto;
+    padding: 6mm;
+    position: relative;
+  }
+
+  /* ── MARCA D'ÁGUA ─────────────────────────────────────────────────── */
+  .danfe::before {
+    content: 'SEM VALOR FISCAL · DOCUMENTO PEDAGÓGICO · SENAC ARAÇATUBA 2026 · SEM VALOR FISCAL · DOCUMENTO PEDAGÓGICO · SENAC ARAÇATUBA 2026';
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-33deg);
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(0,0,0,0.055);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 0;
+    letter-spacing: 2px;
+    width: 200%;
+    text-align: center;
+    line-height: 60px;
+  }
+
+  .content { position: relative; z-index: 1; }
+
+  /* ── CABEÇALHO ────────────────────────────────────────────────────── */
+  .header {
+    display: grid;
+    grid-template-columns: 1fr 44mm;
+    margin-bottom: 1mm;
+  }
+  .header-left {
+    background: var(--azul);
+    padding: 4mm 5mm;
+  }
+  .header-left h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: white;
+    letter-spacing: 1px;
+    line-height: 1;
+  }
+  .header-left p {
+    font-size: 9px;
+    color: #AACCEE;
+    margin-top: 2px;
+  }
+  .header-right {
+    background: var(--azul-sc);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3mm;
+  }
+  .header-right .nf-label { font-size: 8px; color: #8AAACC; }
+  .header-right .nf-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: white;
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+  }
+  .header-right .nf-serie { font-size: 8px; color: #8AAACC; }
+
+  .faixa-ped {
+    background: var(--laranja);
+    text-align: center;
+    padding: 2px 0;
+    font-size: 8px;
+    font-weight: 600;
+    color: white;
+    letter-spacing: 0.5px;
+    margin-bottom: 1.5mm;
+  }
+
+  /* ── TABELAS GERAIS ───────────────────────────────────────────────── */
+  .bloco {
+    border: 0.5px solid var(--borda);
+    margin-bottom: 1.5mm;
+  }
+  .bloco-header {
+    background: var(--azul);
+    color: white;
+    font-size: 8px;
+    font-weight: 600;
+    padding: 2px 4px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+  }
+
+  .grid {
+    display: grid;
+    border-top: 0.5px solid var(--borda);
+  }
+  .cel {
+    padding: 2px 4px 3px;
+    border-right: 0.5px solid var(--borda);
+  }
+  .cel:last-child { border-right: none; }
+  .cel-label {
+    font-size: 7px;
+    color: var(--suave);
+    line-height: 1.4;
+    display: block;
+  }
+  .cel-val {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--preto);
+    line-height: 1.3;
+  }
+  .cel-val.azul { color: var(--azul); }
+  .cel-val.verm { color: var(--verm); }
+  .cel-val.grande { font-size: 13px; }
+  .cel-val.mono {
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 0.5px;
+  }
+
+  .bg-cinza { background: var(--cinza); }
+  .bg-azul-cl { background: #EEF4FA; }
+  .border-b { border-bottom: 0.5px solid var(--borda); }
+
+  /* ── EMITENTE + DANFE INFO ────────────────────────────────────────── */
+  .emit-danfe {
+    display: grid;
+    grid-template-columns: 1fr 44mm;
+    gap: 1.5mm;
+    margin-bottom: 1.5mm;
+  }
+  .emit-box { border: 0.5px solid var(--borda); }
+  .emit-body { padding: 3px 5px; }
+  .emit-nome {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--azul);
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 0.3px;
+  }
+  .emit-sub { font-size: 8.5px; color: var(--medio); margin-top: 1px; }
+
+  .danfe-info { border: 0.5px solid var(--borda); }
+  .danfe-info-item {
+    padding: 2px 5px 3px;
+    border-bottom: 0.5px solid var(--borda);
+  }
+  .danfe-info-item:last-child { border-bottom: none; }
+
+  /* ── CHAVE ────────────────────────────────────────────────────────── */
+  .chave-grid {
+    display: grid;
+    grid-template-columns: 1fr 52mm;
+    border-top: 0.5px solid var(--borda);
+  }
+  .chave-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    color: var(--preto);
+    padding: 3px 5px 4px;
+    background: var(--cinza);
+  }
+  .prot-box {
+    padding: 3px 5px 4px;
+    background: var(--cinza);
+    border-left: 0.5px solid var(--borda);
+  }
+
+  /* ── TABELA DE PRODUTOS ───────────────────────────────────────────── */
+  table.produtos {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.5px;
+  }
+  table.produtos thead tr {
+    background: var(--azul);
+    color: white;
+  }
+  table.produtos thead th {
+    padding: 2px 3px;
+    font-weight: 600;
+    font-size: 8px;
+    text-align: left;
+    letter-spacing: 0.2px;
+    border-right: 0.5px solid rgba(255,255,255,0.2);
+  }
+  table.produtos thead th:last-child { border-right: none; }
+  table.produtos tbody tr { border-bottom: 0.5px solid var(--borda); }
+  table.produtos tbody tr.par { background: var(--cinza); }
+  table.produtos tbody tr.diverg { background: #FCEBEB; }
+  table.produtos tbody td {
+    padding: 2px 3px;
+    border-right: 0.5px solid var(--borda);
+    vertical-align: top;
+  }
+  table.produtos tbody td:last-child { border-right: none; }
+  table.produtos tbody td.verm { color: var(--verm); font-weight: 600; }
+  table.produtos tbody td.azul { color: var(--azul); font-weight: 600; }
+  table.produtos tfoot tr { background: var(--cinza); }
+  table.produtos tfoot td {
+    padding: 2px 3px;
+    font-weight: 700;
+    border-top: 0.5px solid var(--borda);
+    border-right: 0.5px solid var(--borda);
+    font-size: 10px;
+  }
+  table.produtos tfoot td:last-child { border-right: none; }
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+
+  /* ── ASSINATURA ───────────────────────────────────────────────────── */
+  .receb-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 0.5px solid var(--borda);
+  }
+  .sig-line {
+    border-top: 0.5px solid var(--borda);
+    margin-top: 10mm;
+    padding-top: 2px;
+    font-size: 7.5px;
+    color: var(--suave);
+  }
+
+  /* ── IMPRESSÃO ────────────────────────────────────────────────────── */
+  @media print {
+    body { background: white; padding: 0; }
+    .danfe { padding: 5mm; box-shadow: none; width: 100%; }
+    .danfe::before { position: fixed; }
+    .no-print { display: none; }
+  }
+
+  /* ── BOTÃO IMPRIMIR ───────────────────────────────────────────────── */
+  .print-btn {
+    display: block;
+    width: 210mm;
+    margin: 0 auto 12px;
+    padding: 10px;
+    background: var(--azul);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+  }
+  .print-btn:hover { background: var(--azul-sc); }
+</style>
+</head>
+<body>
+
+<button class="print-btn no-print" onclick="window.print()">🖨️ Imprimir / Salvar como PDF</button>
+
+<div class="danfe">
+<div class="content">
+
+<!-- ── CABEÇALHO ──────────────────────────────────────────────────── -->
+<div class="header">
+  <div class="header-left">
+    <h1>DANFE</h1>
+    <p>Documento Auxiliar da Nota Fiscal Eletrônica</p>
+  </div>
+  <div class="header-right">
+    <span class="nf-label">NF-e Nº</span>
+    <span class="nf-num">000.001.247</span>
+    <span class="nf-serie">Série 001 &nbsp;|&nbsp; Folha 1/1</span>
+  </div>
+</div>
+<div class="faixa-ped">SEM VALOR FISCAL — DOCUMENTO PEDAGÓGICO — OPERAÇÃO GALPÃO | SENAC ARAÇATUBA 2026</div>
+
+<!-- ── EMITENTE + DANFE INFO ────────────────────────────────────── -->
+<div class="emit-danfe">
+  <div class="emit-box">
+    <div class="bloco-header">Identificação do Emitente</div>
+    <div class="emit-body">
+      <div class="emit-nome">Sul Alimentos Ltda.</div>
+      <div class="emit-sub">Fantasia: Sul Alimentos &nbsp;|&nbsp; CNAE: 4639-7/01 &nbsp;|&nbsp; CRT: 1 — Simples Nacional</div>
+      <div class="emit-sub" style="margin-top:2px;">Rua Braço do Sul, 873 — Vila Progredior &nbsp;|&nbsp; São Paulo/SP &nbsp;|&nbsp; CEP: 05617-090</div>
+      <div class="emit-sub">Fone: (11) 3735-4611 &nbsp;|&nbsp; E-mail: contato@sulalimentos.com.br</div>
+      <div class="emit-sub" style="margin-top:2px;">CNPJ: 13.749.243/0001-79 &nbsp;|&nbsp; IE: 153.200.724.628 &nbsp;|&nbsp; IM: 123.456-7</div>
+    </div>
+  </div>
+  <div class="danfe-info">
+    <div class="bloco-header">DANFE</div>
+    <div class="danfe-info-item">
+      <span class="cel-label">Entrada / Saída</span>
+      <span class="cel-val">1 — Saída</span>
+    </div>
+    <div class="danfe-info-item">
+      <span class="cel-label">Finalidade</span>
+      <span class="cel-val" style="font-size:9.5px;">1 — NF-e Normal</span>
+    </div>
+    <div class="danfe-info-item">
+      <span class="cel-label">CFOP Principal</span>
+      <span class="cel-val azul grande">5102</span>
+    </div>
+    <div class="danfe-info-item">
+      <span class="cel-label">CNAE / CRT</span>
+      <span class="cel-val" style="font-size:9px;">4639-7/01 &nbsp;|&nbsp; CRT 1</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── CHAVE DE ACESSO ─────────────────────────────────────────── -->
+<div class="bloco">
+  <div class="bloco-header">Chave de Acesso NF-e</div>
+  <div class="chave-grid">
+    <div class="chave-val">3526 0513 7492 4300 0179 5500 1000 0012 4700 0001 2470</div>
+    <div class="prot-box">
+      <span class="cel-label">Protocolo de Autorização</span>
+      <span class="cel-val azul mono" style="font-size:11px;">135260148929301</span><br>
+      <span class="cel-label" style="margin-top:1px;">Data/Hora: 05/05/2026 08:32</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── NATUREZA / DATAS ────────────────────────────────────────── -->
+<div class="bloco">
+  <div class="grid" style="grid-template-columns: 2fr 1fr 1fr 1fr 1fr;">
+    <div class="cel"><span class="cel-label">Natureza da Operação</span><span class="cel-val">Venda a Consumidor</span></div>
+    <div class="cel"><span class="cel-label">Data de Emissão</span><span class="cel-val">05/05/2026</span></div>
+    <div class="cel"><span class="cel-label">Data de Saída</span><span class="cel-val">05/05/2026</span></div>
+    <div class="cel"><span class="cel-label">Hora de Saída</span><span class="cel-val">08:30</span></div>
+    <div class="cel"><span class="cel-label">Forma de Pagamento</span><span class="cel-val" style="font-size:9.5px;">1 — A prazo</span></div>
+  </div>
+</div>
+
+<!-- ── EMITENTE FISCAL ────────────────────────────────────────── -->
+<div class="bloco">
+  <div class="grid" style="grid-template-columns: 1fr 1fr 1fr 1fr;">
+    <div class="cel"><span class="cel-label">CNPJ do Emitente</span><span class="cel-val mono">13.749.243/0001-79</span></div>
+    <div class="cel"><span class="cel-label">IE do Emitente</span><span class="cel-val mono">153.200.724.628</span></div>
+    <div class="cel"><span class="cel-label">IE do Substituto</span><span class="cel-val">—</span></div>
+    <div class="cel"><span class="cel-label">IM / CNAE</span><span class="cel-val" style="font-size:9.5px;">123.456-7 / 4639-7/01</span></div>
+  </div>
+</div>
+
+<!-- ── DESTINATÁRIO ───────────────────────────────────────────── -->
+<div class="bloco">
+  <div class="bloco-header">Destinatário / Remetente</div>
+  <div style="display:grid; grid-template-columns:1fr 36mm; border-top:0.5px solid var(--borda);">
+    <div style="padding:3px 5px;">
+      <div style="font-size:13px;font-weight:700;color:var(--azul);font-family:'Barlow Condensed',sans-serif;">Distribuidora Noroeste Ltda.</div>
+      <div class="emit-sub">CNPJ: 59.233.742/0001-00 &nbsp;|&nbsp; IE: 599.742.597.376</div>
+      <div class="emit-sub">Rua Andrelino José Pedroso, 834 — Jardim das Magnólias</div>
+      <div class="emit-sub">Araçatuba/SP &nbsp;|&nbsp; CEP: 18044-580 &nbsp;|&nbsp; Fone: (18) 3960-2230</div>
+    </div>
+    <div class="bg-cinza" style="padding:3px 5px;border-left:0.5px solid var(--borda);display:flex;flex-direction:column;justify-content:center;align-items:center;">
+      <span class="cel-label">Data de Saída</span>
+      <span class="cel-val azul" style="font-size:14px;">05/05/2026</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── CÁLCULO DO IMPOSTO ─────────────────────────────────────── -->
+<div class="bloco">
+  <div class="bloco-header">Cálculo do Imposto</div>
+  <div class="grid" style="grid-template-columns:repeat(7,1fr); border-top:0.5px solid var(--borda);">
+    <div class="cel bg-cinza"><span class="cel-label">BC ICMS</span><span class="cel-val">R$ 2.281,00</span></div>
+    <div class="cel bg-cinza"><span class="cel-label">Vlr ICMS</span><span class="cel-val">R$ 273,72</span></div>
+    <div class="cel bg-cinza"><span class="cel-label">BC ICMS ST</span><span class="cel-val">R$ 0,00</span></div>
+    <div class="cel bg-cinza"><span class="cel-label">Vlr ICMS ST</span><span class="cel-val">R$ 0,00</span></div>
+    <div class="cel bg-cinza"><span class="cel-label">Vlr PIS</span><span class="cel-val">R$ 14,83</span></div>
+    <div class="cel bg-cinza"><span class="cel-label">Vlr COFINS</span><span class="cel-val">R$ 68,43</span></div>
+    <div class="cel bg-cinza"><span class="cel-label">Vlr IPI</span><span class="cel-val">R$ 0,00</span></div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr 1fr 1fr 1fr 2fr; border-top:0.5px solid var(--borda);">
+    <div class="cel"><span class="cel-label">Vlr Frete</span><span class="cel-val">R$ 0,00</span></div>
+    <div class="cel"><span class="cel-label">Vlr Seguro</span><span class="cel-val">R$ 0,00</span></div>
+    <div class="cel"><span class="cel-label">Descontos</span><span class="cel-val">R$ 0,00</span></div>
+    <div class="cel"><span class="cel-label">Outras Desp.</span><span class="cel-val">R$ 0,00</span></div>
+    <div class="cel bg-azul-cl" style="display:flex;align-items:center;justify-content:space-between;padding:2px 8px;">
+      <span class="cel-label" style="font-size:8px;font-weight:700;color:var(--azul);">VALOR TOTAL DA NF</span>
+      <span style="font-size:16px;font-weight:700;color:var(--azul);font-family:'Barlow Condensed',sans-serif;">R$ 2.281,00</span>
+    </div>
+  </div>
+</div>
+
+<!-- ── TRANSPORTADOR ─────────────────────────────────────────── -->
+<div class="bloco">
+  <div class="bloco-header">Transportador / Volumes Transportados</div>
+  <div class="grid" style="grid-template-columns:2fr 1.5fr 1fr; border-top:0.5px solid var(--borda);">
+    <div class="cel">
+      <span class="cel-label">Transportadora</span>
+      <span class="cel-val azul" style="font-size:10.5px;">Transportadora Oeste Paulista Ltda.</span>
+      <span class="cel-label" style="margin-top:1px;">CNPJ: 47.812.033/0001-55 &nbsp;|&nbsp; IE: 412.875.331.009</span>
+    </div>
+    <div class="cel">
+      <span class="cel-label">Modalidade do Frete</span>
+      <span class="cel-val" style="font-size:9.5px;">0 — Por conta do Emitente (CIF)</span>
+      <span class="cel-label" style="margin-top:1px;">RNTRC/ANTT: 04721983</span>
+    </div>
+    <div class="cel">
+      <span class="cel-label">Placa do Veículo / UF</span>
+      <span class="cel-val azul" style="font-size:13px;">BCD-4E72 / SP</span>
+      <span class="cel-label" style="margin-top:1px;">Lacre Nº: OPG-2026-001</span>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:repeat(5,1fr); border-top:0.5px solid var(--borda);">
+    <div class="cel bg-cinza"><span class="cel-label">Qtd Volumes</span><span class="cel-val">66</span></div>
+    <div class="cel bg-cinza"><span class="cel-label">Espécie</span><span class="cel-val">FARDOS</span></div>
+    <div class="cel bg-cinza"><span class="cel-label">Marca</span><span class="cel-val">ROSALITO</span></div>
+    <div class="cel bg-cinza"><span class="cel-label">Peso Líquido</span><span class="cel-val">660,000 kg</span></div>
+    <div class="cel bg-cinza"><span class="cel-label">Peso Bruto</span><span class="cel-val">726,000 kg</span></div>
+  </div>
+</div>
+
+<!-- ── DADOS DOS PRODUTOS ─────────────────────────────────────── -->
+<div class="bloco">
+  <div class="bloco-header">Dados dos Produtos / Serviços</div>
+  <table class="produtos">
+    <thead>
+      <tr>
+        <th style="width:4%">Nº</th>
+        <th style="width:28%">Descrição do Produto</th>
+        <th style="width:7%">EAN</th>
+        <th style="width:7%">NCM</th>
+        <th style="width:5%">CFOP</th>
+        <th style="width:4%">UN</th>
+        <th style="width:5%">QTD</th>
+        <th style="width:7%">Vlr Unit</th>
+        <th style="width:7%">BC ICMS</th>
+        <th style="width:5%">%ICMS</th>
+        <th style="width:7%">Vlr ICMS</th>
+        <th style="width:6%">%PIS/COF</th>
+        <th style="width:8%">Vlr Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="par">
+        <td class="text-center">1</td>
+        <td>Arroz Rosalito Premium — FD 30x1kg</td>
+        <td class="text-center" style="font-size:8px;">7896046400323</td>
+        <td class="text-center">1006.30.21</td>
+        <td class="text-center">5102</td>
+        <td class="text-center">FD</td>
+        <td class="text-center">20</td>
+        <td class="text-right">42,00</td>
+        <td class="text-right">840,00</td>
+        <td class="text-center">12%</td>
+        <td class="text-right">100,80</td>
+        <td class="text-center">0,65/3,00</td>
+        <td class="text-right azul">840,00</td>
+      </tr>
+      <tr class="diverg">
+        <td class="text-center">2</td>
+        <td class="verm">Arroz Rosalito Integral — FD 10x1kg</td>
+        <td class="text-center" style="font-size:8px;">7896046400217</td>
+        <td class="text-center">1006.40.00</td>
+        <td class="text-center">5102</td>
+        <td class="text-center">FD</td>
+        <td class="text-center verm">18</td>
+        <td class="text-right">28,50</td>
+        <td class="text-right">513,00</td>
+        <td class="text-center">12%</td>
+        <td class="text-right">61,56</td>
+        <td class="text-center">0,65/3,00</td>
+        <td class="text-right azul">513,00</td>
+      </tr>
+      <tr class="par">
+        <td class="text-center">3</td>
+        <td>Farinha Mandioca Torrada Bacon — FD 20x500g</td>
+        <td class="text-center" style="font-size:8px;">7896046400668</td>
+        <td class="text-center">1106.20.00</td>
+        <td class="text-center">5102</td>
+        <td class="text-center">FD</td>
+        <td class="text-center">10</td>
+        <td class="text-right">31,00</td>
+        <td class="text-right">310,00</td>
+        <td class="text-center">12%</td>
+        <td class="text-right">37,20</td>
+        <td class="text-center">0,65/3,00</td>
+        <td class="text-right azul">310,00</td>
+      </tr>
+      <tr>
+        <td class="text-center">4</td>
+        <td>Farinha Milho Cebola e Alho — FD 20x500g</td>
+        <td class="text-center" style="font-size:8px;">7896046400682</td>
+        <td class="text-center">1102.20.00</td>
+        <td class="text-center">5102</td>
+        <td class="text-center">FD</td>
+        <td class="text-center">12</td>
+        <td class="text-right">29,50</td>
+        <td class="text-right">354,00</td>
+        <td class="text-center">12%</td>
+        <td class="text-right">42,48</td>
+        <td class="text-center">0,65/3,00</td>
+        <td class="text-right azul">354,00</td>
+      </tr>
+      <tr class="diverg">
+        <td class="text-center">5</td>
+        <td class="verm">Feijão Rosalito Preto — FD 30x1kg</td>
+        <td class="text-center" style="font-size:8px;">7896046400149</td>
+        <td class="text-center">0713.33.19</td>
+        <td class="text-center">5102</td>
+        <td class="text-center">FD</td>
+        <td class="text-center verm">6</td>
+        <td class="text-right">44,00</td>
+        <td class="text-right">264,00</td>
+        <td class="text-center">12%</td>
+        <td class="text-right">31,68</td>
+        <td class="text-center">0,65/3,00</td>
+        <td class="text-right azul">264,00</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="6" style="color:var(--azul);">TOTAIS</td>
+        <td class="text-center" style="color:var(--medio);">66 FD</td>
+        <td></td>
+        <td class="text-right" style="color:var(--medio);">R$ 2.281,00</td>
+        <td></td>
+        <td class="text-right" style="color:var(--medio);">R$ 273,72</td>
+        <td></td>
+        <td class="text-right" style="color:var(--azul);font-size:12px;">R$ 2.281,00</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<!-- ── INFORMAÇÕES COMPLEMENTARES ────────────────────────────── -->
+<div class="bloco">
+  <div style="display:grid;grid-template-columns:1fr 44mm;">
+    <div>
+      <div class="bloco-header">Informações Complementares</div>
+      <div style="padding:3px 5px;font-size:9px;color:var(--medio);">
+        OC de Referência: OC-0047/2026 &nbsp;|&nbsp; Condições: 30 dias — boleto bancário<br>
+        Mercadoria acompanhada de CT-e nº 000.016.891 &nbsp;|&nbsp;
+        Documento emitido para fins pedagógicos — Operação Galpão | Senac Araçatuba 2026.
+      </div>
+    </div>
+    <div style="border-left:0.5px solid var(--borda);">
+      <div class="bloco-header">Reservado ao Fisco</div>
+      <div style="padding:3px 5px;font-size:9px;color:var(--suave);">Uso exclusivo do fisco.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── RECEBIMENTO ────────────────────────────────────────────── -->
+<div class="bloco">
+  <div class="bloco-header">Recebimento</div>
+  <div class="receb-grid">
+    <div style="padding:4px 5px 3px; border-right:0.5px solid var(--borda);">
+      <p style="font-size:9.5px;">Recebemos os produtos e/ou serviços constantes da Nota Fiscal acima indicada.</p>
+      <p style="font-size:9.5px;margin-top:3px;">DATA DO RECEBIMENTO: ______ / ______ / __________</p>
+      <div class="sig-line">Assinatura / Identificação / RG do Recebedor</div>
+    </div>
+    <div style="padding:4px 5px 3px;">
+      <p style="font-size:9px;color:var(--suave);">Carimbo da Empresa:</p>
+      <div class="sig-line">Carimbo e Assinatura</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── RODAPÉ ─────────────────────────────────────────────────── -->
+<div style="margin-top:2mm;text-align:center;font-size:8px;color:var(--suave);border-top:0.5px solid var(--borda);padding-top:2mm;">
+  Senac Araçatuba 2026 &nbsp;·&nbsp; Técnico em Logística — UC01 e UC02 &nbsp;·&nbsp; Operação Galpão &nbsp;·&nbsp;
+  <strong>SEM VALOR FISCAL — DOCUMENTO PEDAGÓGICO</strong>
+</div>
+
+</div><!-- /.content -->
+</div><!-- /.danfe -->
+
+</body>
+</html>

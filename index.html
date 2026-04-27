@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operação Galpão - Senac 2026</title>
+    
+    <!-- Reveal.js CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reset.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.css">
+    
+    <!-- Fontes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --senac-azul: #004587;
+            --senac-laranja: #F7941D;
+            --senac-cinza: #F2F2F2;
+            --alerta: #A32D2D;      /* Atualizado conforme prompt */
+            --positivo: #0F6E56;
+            --preto: #1A1A1A;
+            --branco: #FFFFFF;
+        }
+
+        /* Configuração Base Reveal */
+        .reveal {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--preto);
+            background-color: var(--senac-cinza);
+        }
+
+        /* Tipografia */
+        .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+            font-family: 'Montserrat', sans-serif !important;
+            font-weight: 700 !important;
+            text-transform: none !important;
+            margin-bottom: 30px;
+        }
+        
+        .reveal h1 { font-size: 110px !important; }
+        .reveal h2 { font-size: 80px !important; }
+        .reveal h3 { font-size: 60px !important; }
+        .reveal h4 { font-size: 45px !important; }
+        
+        .reveal p, .reveal li {
+            font-family: 'Montserrat', sans-serif !important;
+            font-weight: 400 !important;
+            font-size: 38px !important;
+            line-height: 1.4 !important;
+        }
+        
+        /* Ajuste automático de cor para fundos escuros */
+        .has-dark-background,
+        [data-background-color="#004587"] *,
+        [data-background-color="#1A1A1A"] * {
+            color: var(--branco) !important;
+        }
+        
+        [data-background-color="#F7941D"] * {
+            color: var(--preto) !important;
+            font-weight: 700;
+        }
+
+        /* Utilitários Dinâmicos de Texto */
+        .txt-laranja { color: var(--senac-laranja) !important; }
+        .txt-vermelho { color: var(--alerta) !important; }
+        .txt-verde { color: var(--positivo) !important; }
+        .txt-branco { color: var(--branco) !important; }
+        .txt-azul { color: var(--senac-azul) !important; }
+        .txt-preto { color: var(--preto) !important; }
+
+        /* Animações Futuristas (Micro-animações) */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+        .icon-float {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 10px rgba(247, 148, 29, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(247, 148, 29, 0.8); }
+            100% { box-shadow: 0 0 10px rgba(247, 148, 29, 0.4); }
+        }
+        .glow-box {
+            animation: pulseGlow 3s infinite;
+        }
+
+        /* Glassmorphism para fundos escuros */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05) !important;
+            backdrop-filter: blur(12px) !important;
+            -webkit-backdrop-filter: blur(12px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4) !important;
+            color: var(--branco) !important;
+            border-radius: 20px;
+            padding: 40px;
+            transition: transform 0.3s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Borda Tecnológica Animada para layouts de grid/cards */
+        .tech-border_anim::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            border: 2px solid transparent;
+            border-radius: 20px;
+            background: linear-gradient(90deg, var(--senac-azul), var(--senac-laranja)) border-box;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: destination-out;
+            mask-composite: exclude;
+            opacity: 0.5;
+            transition: 0.4s;
+        }
+        .card:hover .tech-border_anim::after {
+            opacity: 1;
+            box-shadow: inset 0 0 20px rgba(247, 148, 29, 0.5);
+        }
+
+        /* Grids e Layouts */
+        .flex-center { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 30px; }
+        .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 20px; }
+        .bloco-left { text-align: left; }
+
+        .rodape {
+            font-size: 24px !important;
+            opacity: 0.7;
+            margin-top: 60px !important;
+            border-top: 1px solid rgba(128,128,128,0.3);
+            padding-top: 15px;
+        }
+        .rodape-solto {
+            position: absolute; bottom: -80px; left: 0; right: 0; text-align: center;
+        }
+
+        .icon-large { font-size: 140px; margin-bottom: 25px; transition: transform 0.3s; }
+        .icon-large:hover { transform: scale(1.1) rotate(5deg); }
+        .icon-med { font-size: 80px; margin-bottom: 15px; }
+
+        .big-number {
+            font-size: 300px !important;
+            font-weight: bold;
+            margin: 0;
+            line-height: 1;
+            text-shadow: 4px 4px 0 rgba(0,0,0,0.1);
+        }
+
+        /* Estilo de Cartões Neutros */
+        .card {
+            background-color: var(--branco);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            position: relative;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s;
+        }
+        .card * { color: var(--preto) !important; }
+        .card:hover { transform: translateY(-10px); box-shadow: 0 15px 40px rgba(0,0,0,0.12); }
+        
+        .card-azul { border-top: 10px solid var(--senac-azul); }
+        .card-verde { border-top: 10px solid var(--positivo); }
+        .card-laranja { border-top: 10px solid var(--senac-laranja); }
+        .card-vermelho { border-top: 10px solid var(--alerta); }
+
+        /* Timelines Futuristas */
+        .timeline-container { position: relative; margin-top: 60px; }
+        .timeline {
+            display: flex; justify-content: space-between; align-items: stretch; position: relative; padding: 20px 0;
+        }
+        .timeline::before {
+            content: ''; position: absolute; top: 50%; left: 0; width: 100%; height: 6px;
+            background: linear-gradient(90deg, var(--senac-azul), var(--senac-laranja));
+            z-index: 0; transform: translateY(-50%); border-radius: 10px;
+        }
+        .timeline-item {
+            background: var(--branco); color: var(--preto) !important; padding: 20px 30px; border-radius: 15px; font-weight: bold; font-size: 24px !important; z-index: 1; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 3px solid var(--senac-azul); text-align: center; width: 14%; flex-shrink: 0; position: relative; transition: all 0.3s;
+        }
+        .timeline-item i { font-size: 35px; color: var(--senac-laranja) !important; margin-bottom: 15px; display: block; }
+        .timeline-item.active { background: var(--senac-laranja); color: var(--branco) !important; border-color: var(--senac-laranja); transform: scale(1.1); box-shadow: 0 0 20px rgba(247, 148, 29, 0.6);}
+        .timeline-item.active i { color: var(--branco) !important; }
+
+        /* Plantas / Infográficos */
+        .planta-grid {
+            display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; gap: 30px; min-height: 650px; margin-top: 40px;
+        }
+        .area-box {
+            border-radius: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 35px; color: var(--branco) !important; text-align: center; position: relative; overflow: hidden;
+        }
+        .area-box::after {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,255,255,0.1) 10%, transparent 70%); transform: rotate(45deg); pointer-events: none;
+        }
+        .area-a { background: var(--positivo); border: 2px solid rgba(255,255,255,0.4); }
+        .area-b { background: var(--senac-laranja); }
+        .area-c { background: var(--alerta); }
+        .corredor-box { background: #333; color: var(--branco) !important; grid-column: 1 / span 2; display: flex; align-items: center; justify-content: center; border: 2px dashed rgba(255,255,255,0.3);}
+
+        /* Perguntas (Tech Vibe) */
+        .q-number {
+            font-size: 160px !important; color: var(--senac-laranja) !important; font-weight: 800; text-shadow: 0 0 30px rgba(247, 148, 29, 0.3); margin-bottom: 20px;
+        }
+        .q-box {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.02) 100%);
+            border-left: 8px solid var(--senac-laranja);
+            padding: 40px 60px; border-radius: 0 20px 20px 0; backdrop-filter: blur(5px);
+        }
+        
+        .destaque-msg {
+            display: inline-block; padding: 15px 30px; background: rgba(15, 110, 86, 0.15); border-radius: 50px; border: 1px solid var(--positivo); color: var(--positivo) !important; font-weight: bold; margin-top: 30px;
+        }
+
+        /* Tabelas Modernas */
+        .tech-table {
+            width: 100%; border-collapse: separate; border-spacing: 0 10px; margin-top: 30px;
+        }
+        .tech-table tr { background: var(--branco); box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: 0.3s; }
+        .tech-table tr:hover { transform: scale(1.02); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+        .tech-table td { padding: 20px 30px; }
+        .tech-table td:first-child { border-radius: 15px 0 0 15px; font-weight: bold; color: var(--senac-azul) !important; border-left: 5px solid var(--senac-azul); }
+        .tech-table td:last-child { border-radius: 0 15px 15px 0; }
+        .tech-table tr.divergence td:first-child { border-left-color: var(--alerta); color: var(--alerta) !important;}
+
+        /* Fluxos horizontais / Flowcharts */
+        .flow-container { display: flex; align-items: center; justify-content: center; gap: 15px; margin-top: 40px; flex-wrap: wrap; }
+        .flow-step { background: var(--senac-azul); color: var(--branco) !important; padding: 25px 40px; border-radius: 12px; font-weight: bold; position: relative; box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+        .flow-arrow { font-size: 40px; color: var(--senac-laranja) !important; animation: pulseGlow 2s infinite; }
+
+    </style>
+</head>
+<body>
+
+<div class="reveal">
+    <div class="slides">
+
+        <!-- LOGO SENAC NO RODAPÉ -->
+        <div style="position: absolute; bottom: 30px; right: 40px; z-index: 999; pointer-events: none;">
+            <!-- Logo SVG oficial -->
+            <img src="https://upload.wikimedia.org/wikipedia/commons/8/86/Senac_logo.svg" alt="Senac" width="180">
+        </div>
+
+        <!-- ================= BLOCO 0: ABERTURA (Slides 1 a 7) ================= -->
+
+        <!-- Slide 1 -->
+        <section data-background-color="#004587">
+            <!-- Camada de fundo sutil para vibe mais técnica -->
+            <div style="position: absolute; width: 100%; height: 100%; z-index:-1; opacity: 0.1; background-image: radial-gradient(#fff 1px, transparent 1px); background-size: 40px 40px;"></div>
+            
+            <i class="fa-solid fa-network-wired icon-float" style="font-size: 100px; color: var(--senac-laranja); margin-bottom: 20px;"></i>
+            <h1 class="txt-branco">OPERAÇÃO GALPÃO</h1>
+            <h2 class="txt-laranja" style="font-weight: 400 !important;">Atividade de Experimentação Prática</h2>
+            
+            <hr style="border-color: rgba(255,255,255,0.2); margin: 50px auto; width: 80%;">
+            
+            <p class="txt-branco">Técnico em logística | UC 01 | Docente Jean Carlos Macedo | Senac Araçatuba | Ano 2026</p>
+            <div class="destaque-msg fragment" style="margin-top: 40px; background: rgba(255,255,255,0.1); border-color: var(--senac-laranja); color: var(--senac-laranja) !important;">
+                <i class="fa-solid fa-bolt"></i> Aprender fazendo — sem caráter punitivo
+            </div>
+        </section>
+
+        <!-- Slide 2 -->
+        <section data-background-color="#FFFFFF">
+            <h2 class="txt-azul">Por que estamos aqui hoje?</h2>
+            
+            <div class="card card-azul flex-center" style="margin: 60px auto 0; max-width: 90%; padding: 50px; text-align: center;">
+                <p style="font-weight: bold; color: var(--senac-azul) !important; font-size: 40px !important;">OBJETIVO DA AULA:</p>
+                <p style="font-size: 38px !important; margin-top: 30px; line-height: 1.5;">Mobilizar os conhecimentos das Aulas 03 a 14 em uma verdadeira situação de recebimento de materiais, desenvolvendo a capacidade de conferir documentos, identificar divergências, tomar decisões técnicas e registrar tudo no MarketUp.</p>
+            </div>
+            
+            <div class="fragment" style="background: rgba(15, 110, 86, 0.1); border-left: 8px solid var(--positivo); padding: 20px; font-size: 30px !important; text-align: left; margin: 40px auto; width: 90%;">
+                <strong class="txt-verde"><i class="fa-solid fa-shield-halved"></i> Lembrete Importante:</strong> Esta não é uma prova. É uma simulação profissional. O erro é parte do aprendizado — o que importa é o que você faz com ele.
+            </div>
+        </section>
+
+        <!-- Slide 3 -->
+        <section data-background-color="#F2F2F2">
+            <h2>Comportamentos que vamos praticar</h2>
+            <div class="grid-4" style="margin-top: 40px; gap: 15px;">
+                <div class="card fragment"><i class="fa-solid fa-magnifying-glass txt-azul" style="font-size:40px"></i><p style="font-size:24px !important; margin-top:15px">1. Cruzar corretamente OC × DANFE × DACTE × Físico</p></div>
+                <div class="card fragment"><i class="fa-solid fa-filter txt-laranja" style="font-size:40px"></i><p style="font-size:24px !important; margin-top:15px">2. Classificar divergências (Quantitativa/Física/Quali)</p></div>
+                <div class="card fragment"><i class="fa-solid fa-gavel txt-verde" style="font-size:40px"></i><p style="font-size:24px !important; margin-top:15px">3. Tomar decisão técnica fundamentada</p></div>
+                <div class="card fragment"><i class="fa-solid fa-ruler-combined txt-azul" style="font-size:40px"></i><p style="font-size:24px !important; margin-top:15px">4. Utilizar Fichas Técnicas como régua</p></div>
+                
+                <div class="card fragment"><i class="fa-solid fa-camera txt-vermelho" style="font-size:40px"></i><p style="font-size:24px !important; margin-top:15px">5. Analisar fotos como evidência documental</p></div>
+                <div class="card fragment"><i class="fa-solid fa-desktop txt-azul" style="font-size:40px"></i><p style="font-size:24px !important; margin-top:15px">6. Registrar entrada e recusa no MarketUp</p></div>
+                <div class="card fragment"><i class="fa-solid fa-project-diagram txt-laranja" style="font-size:40px"></i><p style="font-size:24px !important; margin-top:15px">7. Elaborar fluxograma com pontos de decisão</p></div>
+                <div class="card fragment"><i class="fa-solid fa-chart-line txt-verde" style="font-size:40px"></i><p style="font-size:24px !important; margin-top:15px">8. Definir KPIs de recebimento + metas</p></div>
+            </div>
+            <p class="rodape txt-laranja" style="font-weight: bold;"><i class="fa-solid fa-clipboard-user"></i> O professor observa e anota — não para punir, mas para orientar as próximas aulas</p>
+        </section>
+
+        <!-- Slide 4 -->
+        <section data-background-color="#004587">
+            <h1 class="txt-branco">Bem-vindos à Distribuidora Noroeste</h1>
+            <div class="bloco-left glass-card fragment" style="width: 85%; margin: 50px auto; border-left: 10px solid var(--senac-laranja) !important;">
+                <p>Vocês são a equipe de logística recém-contratada da Distribuidora Noroeste Ltda., em Araçatuba/SP.</p>
+                <p>Hoje é segunda-feira, 7h30.</p>
+                <p class="txt-laranja" style="font-weight: bold; margin-top: 20px;"><i class="fa-solid fa-truck-moving"></i> O caminhão da Sul Alimentos acabou de chegar na doca com um lote de produtos da Cerealista Rosalito. A carga foi emitida em São Paulo ontem à noite.</p>
+            </div>
+        </section>
+
+        <!-- Slide 5 -->
+        <section data-background-color="#F2F2F2">
+            <h2>Quem é quem nessa operação</h2>
+            <div class="grid-3" style="margin-top: 60px;">
+                <div class="card card-azul bloco-left fragment">
+                    <div style="display:flex; justify-content:space-between;">
+                        <h4 class="txt-azul">VOCÊS</h4>
+                        <i class="fa-solid fa-building txt-azul" style="font-size: 40px;"></i>
+                    </div>
+                    <p style="font-weight: bold; margin-top: 15px;">Distribuidora Noroeste Ltda.</p>
+                    <p style="font-size: 24px !important;">CNPJ: 59.233.742/0001-00<br>Araçatuba/SP</p>
+                </div>
+                
+                <div class="card card-laranja bloco-left fragment">
+                    <div style="display:flex; justify-content:space-between;">
+                        <h4 class="txt-laranja">FORNECEDOR / PROFESSOR</h4>
+                        <i class="fa-solid fa-industry txt-laranja" style="font-size: 40px;"></i>
+                    </div>
+                    <p style="font-weight: bold; margin-top: 15px;">Sul Alimentos Ltda.</p>
+                    <p style="font-size: 24px !important;">CNPJ: 13.749.243/0001-79<br>São Paulo/SP</p>
+                </div>
+                
+                <div class="card card-verde bloco-left fragment">
+                    <div style="display:flex; justify-content:space-between;">
+                        <h4 class="txt-verde">TRANSPORTADORA</h4>
+                        <i class="fa-solid fa-truck-front txt-verde" style="font-size: 40px;"></i>
+                    </div>
+                    <p style="font-weight: bold; margin-top: 15px;">Transp. Oeste Paulista Ltda.</p>
+                    <p style="font-size: 24px !important;">Placa do Veículo:<br><span style="background:var(--preto); color:var(--branco) !important; padding:5px 15px; border-radius:5px; font-family: monospace;">BCD-4E72</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 6 -->
+        <section data-background-color="#FFFFFF">
+            <h2>A carga de hoje — Cerealista Rosalito Ltda.</h2>
+            <table class="tech-table fragment" style="width: 90%; margin: 0 auto; font-size: 26px !important; text-align: left;">
+                <tr>
+                    <td>Prot 01</td>
+                    <td>Arroz Rosalito Premium</td>
+                    <td>FD 30x1kg</td>
+                </tr>
+                <tr>
+                    <td>Prot 02</td>
+                    <td>Arroz Rosalito Integral</td>
+                    <td>FD 10x1kg</td>
+                </tr>
+                <tr>
+                    <td>Prot 03</td>
+                    <td>Farinha de Mandioca Torrada Sabor Bacon</td>
+                    <td>FD 20x500g</td>
+                </tr>
+                <tr>
+                    <td>Prot 04</td>
+                    <td>Farinha de Milho Torrada Sabor Cebola e Alho</td>
+                    <td>FD 20x500g</td>
+                </tr>
+                <tr>
+                    <td>Prot 05</td>
+                    <td>Feijão Rosalito Preto</td>
+                    <td>FD 30x1kg</td>
+                </tr>
+            </table>
+            
+            <p class="rodape txt-vermelho" style="font-weight: bold;"><i class="fa-solid fa-circle-exclamation"></i> As quantidades e condições reais vocês descobrirão durante a conferência cega.</p>
+        </section>
+
+        <!-- Slide 7 -->
+        <section data-background-color="#F2F2F2">
+            <h2>As duas aulas em um mapa</h2>
+            
+            <div class="timeline-container">
+                <div class="timeline">
+                    <div class="timeline-item fragment"><i class="fa-solid fa-desktop"></i>1. Cadastro no MarketUp ou Bing</div>
+                    <div class="timeline-item fragment"><i class="fa-solid fa-pen-nib"></i>2. Diagnóstico</div>
+                    <div class="timeline-item fragment"><i class="fa-solid fa-boxes-packing"></i>3. Conferência (Ato 1)</div>
+                    <div class="timeline-item fragment"><i class="fa-solid fa-warehouse"></i>4. Armazém (Ato 2)</div>
+                    <div class="timeline-item fragment" style="border-color: #8E44AD;"><i class="fa-solid fa-file-contract" style="color: #8E44AD !important;"></i>5. POP e KPIs (Ato 3)</div>
+                    <div class="timeline-item fragment active"><i class="fa-solid fa-users-viewfinder"></i>6. Plenária Final</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= BLOCO 1: CADASTRO E DIAGNÓSTICO (Slides 8 a 11) ================= -->
+
+        <!-- Slide 8 -->
+        <section data-background-color="#1A1A1A">
+            <h2 class="txt-laranja" style="text-align: left; margin-bottom: 50px;">PASSO 1 — CADASTRO DA EMPRESA E PRODUTOS</h2>
+            <div class="grid-4" style="gap: 20px;">
+                <div class="glass-card fragment flex-center" style="padding: 20px;">
+                    <div style="background:var(--senac-laranja); width:50px; height:50px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:30px; margin-bottom:15px; color:var(--preto) !important;">1</div>
+                    <p style="font-size: 26px !important;">Cadastrar a Distribuidora Noroeste como empresa principal</p>
+                </div>
+                <div class="glass-card fragment flex-center" style="padding: 20px;">
+                    <div style="background:var(--senac-laranja); width:50px; height:50px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:30px; margin-bottom:15px; color:var(--preto) !important;">2</div>
+                    <p style="font-size: 26px !important;">Cadastrar a Sul Alimentos como fornecedor</p>
+                </div>
+                <div class="glass-card fragment flex-center" style="padding: 20px;">
+                    <div style="background:var(--senac-laranja); width:50px; height:50px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:30px; margin-bottom:15px; color:var(--preto) !important;">3</div>
+                    <p style="font-size: 26px !important;">Cadastrar os 5 produtos usando as fichas técnicas da Cerealista Rosalito</p>
+                </div>
+                <div class="glass-card fragment flex-center" style="padding: 20px; border: 2px solid var(--senac-azul) !important;">
+                    <div style="background:var(--senac-azul); width:50px; height:50px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:30px; margin-bottom:15px; color:var(--branco) !important;">4</div>
+                    <p style="font-size: 26px !important; font-weight: bold;">Emitir a Ordem de Compra e entregar ao professor</p>
+                </div>
+            </div>
+            <p class="rodape txt-branco"><i class="fa-solid fa-book-open"></i> Guia de Cadastro disponível no material impresso | Use MarketUp ou Bing para realizar os cadastros</p>
+        </section>
+
+        <!-- Slide 9 -->
+        <section data-background-color="#FFFFFF">
+            <h2>O que vocês estão pedindo <span style="font-size: 30px; opacity: 0.5;">(A Ordem de Compra)</span></h2>
+            
+            <div class="card bloco-left" style="width: 80%; margin: 0 auto; border-top: 10px solid var(--senac-azul);">
+                <table style="width: 100%; font-size: 32px !important; line-height: 1.8;">
+                    <tr style="border-bottom: 2px solid #ccc;"><td><strong>01</strong> Arroz Premium</td><td style="text-align: right; color: var(--senac-azul) !important; font-weight: bold;">20 fardos</td></tr>
+                    <tr style="border-bottom: 2px solid #ccc;"><td><strong>02</strong> Arroz Integral</td><td style="text-align: right; color: var(--senac-azul) !important; font-weight: bold;">15 fardos</td></tr>
+                    <tr style="border-bottom: 2px solid #ccc;"><td><strong>03</strong> Farinha Mand. Bacon</td><td style="text-align: right; color: var(--senac-azul) !important; font-weight: bold;">10 fardos</td></tr>
+                    <tr style="border-bottom: 2px solid #ccc;"><td><strong>04</strong> Farinha Milho Ceb/Alho</td><td style="text-align: right; color: var(--senac-azul) !important; font-weight: bold;">12 fardos</td></tr>
+                    <tr><td><strong>05</strong> Feijão Preto</td><td style="text-align: right; color: var(--senac-azul) !important; font-weight: bold;">8 fardos</td></tr>
+                </table>
+            </div>
+            
+            <div class="destaque-msg glow-box fragment" style="margin-top: 40px; background: rgba(247, 148, 29, 0.15); border-color: var(--senac-laranja); color: var(--preto) !important;">
+                <i class="fa-solid fa-thumbtack txt-laranja"></i> Guardem esses números de OC. Vocês vão precisar deles na conferência!
+            </div>
+        </section>
+
+        <!-- Slide 10 -->
+        <section data-background-color="#1A1A1A">
+            <h2 class="txt-laranja" style="text-align: left; padding-left: 5%;">DIAGNÓSTICO INDIVIDUAL</h2>
+            <div class="q-box" style="width: 85%; margin: 40px auto; text-align: left;">
+                <p style="font-size: 40px !important;">Antes da chegada da carga, cada um responde 10 questões individualmente, sem consulta.</p>
+                <p style="font-size: 40px !important; margin-top:20px; color:var(--senac-laranja) !important; font-weight:bold;">Não é prova — é um mapa do que já sabemos e do que ainda vamos consolidar nas próximas semanas.</p>
+            </div>
+            <p class="rodape txt-branco"><i class="fa-regular fa-clock"></i> 20 minutos | Sem consulta | Sem comunicação entre colegas</p>
+        </section>
+
+        <!-- Slide 11 -->
+        <section data-background-color="#F7941D">
+            <div class="flex-center glow-box" style="background: rgba(26,26,26,0.1); border-radius: 40px; padding: 60px; max-width: 800px; margin: 0 auto; box-shadow: 0 0 50px rgba(0,0,0,0.2) !important;">
+                <h1 class="big-number txt-preto">20 min</h1>
+                <h2 class="txt-preto" style="margin-top: 30px;">Diagnóstico Individual em andamento</h2>
+            </div>
+            <p class="rodape txt-preto" style="border-top-color: rgba(0,0,0,0.2); font-weight: bold;"><i class="fa-solid fa-volume-xmark"></i> Silêncio | Sem consulta | O professor recolhe ao sinal</p>
+        </section>
+
+        <!-- ================= BLOCO 2: ATO 1 CONFERÊNCIA (Slides 12 a 28) ================= -->
+
+        <!-- Slide 12 -->
+        <section data-background-color="#004587">
+            <!-- Efeito HUD futurista -->
+            <div style="position: absolute; top:0; left:0; width:100%; height:100%; border: 4px solid rgba(255,255,255,0.05); z-index:-1; box-sizing: border-box; padding: 20px;">
+                <div style="border: 1px solid rgba(255,255,255,0.1); width:100%; height:100%;"></div>
+            </div>
+
+            <i class="fa-solid fa-truck-dock icon-large txt-laranja icon-float"></i>
+            <h1 class="txt-branco" style="text-shadow: 0 0 20px rgba(255,255,255,0.3);">ATO 1</h1>
+            <h2 class="txt-laranja" style="letter-spacing: 5px;">A Carga Chegou</h2>
+            <hr style="border-color: rgba(255,255,255,0.2); margin: 30px auto; width: 60%;">
+            <p class="txt-branco" style="font-family: monospace !important;">[08:00 AM] &gt; SYS_LOG: O caminhão parou na doca. Motorista entregou os documentos.</p>
+        </section>
+
+        <!-- Slide 13 -->
+        <section data-background-color="#F2F2F2">
+            <h2>O que o motorista entregou</h2>
+            <div class="grid-3" style="margin-top: 50px;">
+                <div class="card card-azul bloco-left fragment tech-border_anim" style="cursor: pointer;" onclick="window.open('danfe_pedagogico.html', '_blank')">
+                    <i class="fa-solid fa-file-invoice-dollar txt-azul icon-med"></i>
+                    <h4 class="txt-azul">DANFE<br><span style="font-size: 24px;">(NF-e nº 000.001.247)</span></h4>
+                    <p style="font-size: 26px !important; margin-top: 15px;">Sul Alimentos <i class="fa-solid fa-arrow-right txt-laranja"></i> Distr. Noroeste</p>
+                    <div style="margin-top: 20px; font-size: 18px !important; color: var(--senac-laranja) !important; font-weight: bold; text-align: right;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Clicar e Abrir</div>
+                </div>
+                <div class="card card-verde bloco-left fragment tech-border_anim" style="cursor: pointer;" onclick="window.open('dacte_pedagogico.html', '_blank')">
+                    <i class="fa-solid fa-file-signature txt-verde icon-med"></i>
+                    <h4 class="txt-verde">DACTE<br><span style="font-size: 24px;">(CT-e nº 000.016.891)</span></h4>
+                    <p style="font-size: 26px !important; margin-top: 15px;">Transportadora Oeste Paulista</p>
+                    <div style="margin-top: 20px; font-size: 18px !important; color: var(--positivo) !important; font-weight: bold; text-align: right;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Clicar e Abrir</div>
+                </div>
+                <div class="card card-laranja bloco-left fragment tech-border_anim">
+                    <i class="fa-solid fa-list-check txt-laranja icon-med"></i>
+                    <h4 class="txt-laranja">ANEXO DE QTD.<br><span style="font-size: 24px;">(Contagem Física)</span></h4>
+                    <p style="font-size: 26px !important; margin-top: 15px;">A lista exata do que o conferente encontrou na carroceria.</p>
+                </div>
+            </div>
+            
+            <div class="destaque-msg fragment glow-box" style="background: rgba(247, 148, 29, 0.1); border-color: var(--senac-laranja); color: var(--preto) !important; display: block; width: 80%; margin: 40px auto 0;">
+                <i class="fa-solid fa-book-bookmark txt-laranja"></i> <strong>Acesso Liberado:</strong> Fichas Técnicas da Cerealista Rosalito — sua régua para a conferência qualitativa.
+            </div>
+        </section>
+
+        <!-- Slide 14 -->
+        <section data-background-color="#FFFFFF">
+            <h2 class="txt-azul">Conferência Cega — por que fazemos assim?</h2>
+            
+            <div class="flow-container" style="align-items: stretch;">
+                <div class="card fragment" style="flex:1; border-top: 5px solid #333;">
+                    <div style="font-size:60px; color:#ccc; float:right;">1</div>
+                    <div style="clear:both;"></div>
+                    <h4 style="font-size:30px !important;"><i class="fa-solid fa-boxes-stacked txt-laranja"></i> CONTE<br>sem ver a NF</h4>
+                    <p style="font-size: 22px !important;">Registre 100% do que chegou no Anexo de Quantidade.</p>
+                </div>
+                <i class="fa-solid fa-circle-chevron-right flow-arrow fragment"></i>
+                <div class="card fragment" style="flex:1; border-top: 5px solid #333;">
+                    <div style="font-size:60px; color:#ccc; float:right;">2</div>
+                    <div style="clear:both;"></div>
+                    <h4 style="font-size:30px !important;"><i class="fa-solid fa-magnifying-glass txt-laranja"></i> ANALISE<br>as condições</h4>
+                    <p style="font-size: 22px !important;">Verifique as embalagens contra a ficha técnica.</p>
+                </div>
+                <i class="fa-solid fa-circle-chevron-right flow-arrow fragment"></i>
+                <div class="card fragment" style="flex:1; border-top: 5px solid var(--positivo); background: rgba(15, 110, 86, 0.05);">
+                    <div style="font-size:60px; color:var(--positivo); float:right;">3</div>
+                    <div style="clear:both;"></div>
+                    <h4 class="txt-verde" style="font-size:30px !important;"><i class="fa-solid fa-file-invoice txt-verde"></i> SÓ ENTÃO<br>abra a NF</h4>
+                    <p style="font-size: 22px !important;">Compare: OC × NF × Físico × Qualidade.</p>
+                </div>
+            </div>
+            
+            <div class="card card-vermelho fragment" style="margin-top: 40px; text-align: left; padding: 25px;">
+                <p style="font-size: 28px !important; margin: 0;"><strong>Por quê?</strong> A conferência cega elimina o <em>viés de confirmação</em> — o operador não "encaixa" ou deduz o que vê baseado no que o papel diz que deveria estar lá.</p>
+            </div>
+            <p class="rodape txt-azul" style="font-weight: bold;"><i class="fa-solid fa-link"></i> Âncora: Aula 08 — Conferência quantitativa e qualitativa</p>
+        </section>
+
+        <!-- Slide 15 -->
+        <section data-background-color="#1A1A1A">
+            <h2 class="txt-branco">Evidência documental — o que a câmera registrou</h2>
+            
+            <div class="grid-2" style="margin-top: 30px;">
+                <div class="glass-card flex-center" style="padding: 20px;">
+                    <!-- Foto IA - Produto 04 -->
+                    <img src="Produto 04.png" style="width: 100%; height: 260px; object-fit: cover; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);" alt="Farinha de Milho Avaria">
+                    <h4 class="txt-laranja" style="font-size: 28px !important;">Produto 04</h4>
+                    <p style="font-size: 22px !important;"><strong>Farinha de Milho:</strong> Embalagem BOPP rasgada / rompida.</p>
+                </div>
+                
+                <div class="glass-card flex-center" style="padding: 20px;">
+                    <!-- Foto IA - Produto 05 -->
+                    <img src="Produto 05.png" style="width: 100%; height: 260px; object-fit: cover; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.5);" alt="Feijão Preto Umidade">
+                    <h4 class="txt-laranja" style="font-size: 28px !important;">Produto 05</h4>
+                    <p style="font-size: 22px !important;"><strong>Feijão Preto:</strong> Umidade/Molhado na base do fardo de papelão.</p>
+                </div>
+            </div>
+            
+            <p style="margin-top: 30px; font-size: 32px !important;" class="txt-branco">O professor projeta as fotos geradas por IA. Analisem cada imagem com base nas fichas técnicas da Cerealista Rosalito:<br>
+            <span class="txt-laranja">O que esse tipo de embalagem exige? O que a foto mostra? Qual é o risco específico para esse produto?</span></p>
+            
+            <p style="position: absolute; bottom: 0; left: 0; right: 0; font-size: 16px !important; opacity: 0.4; text-align: center;">Fotos geradas por IA para fins pedagógicos — Operação Galpão 2026</p>
+        </section>
+
+        <!-- Slide 16 -->
+        <section data-background-color="#F2F2F2">
+            <h2>O que as fichas técnicas dizem</h2>
+            <div class="grid-2">
+                <div class="card card-laranja bloco-left fragment">
+                    <h4 style="font-size: 30px !important;"><i class="fa-solid fa-wheat-awn txt-laranja"></i> PRODUTO 04 — Farinha de Milho</h4>
+                    <hr style="margin: 15px 0;">
+                    <p style="font-size: 26px !important;">"Embalagem primária <strong>BOPP metalizado + PE</strong>, termossoldado.</p>
+                    <p style="font-size: 26px !important;" class="txt-vermelho">Sensível a rasgos — exposição ao ambiente compromete proteção contra umidade e contaminação cruzada."</p>
+                </div>
+                <div class="card card-azul bloco-left fragment">
+                    <h4 style="font-size: 30px !important;"><i class="fa-solid fa-seedling txt-azul"></i> PRODUTO 05 — Feijão Preto</h4>
+                    <hr style="margin: 15px 0;">
+                    <p style="font-size: 26px !important;">"Embalagem primária plástica atóxica. <strong>Umidade máxima permitida: 12%</strong>.</p>
+                    <p style="font-size: 26px !important;" class="txt-vermelho">Embalagem secundária em papelão — encharcamento indica falha grave no transporte ou armazenagem."</p>
+                </div>
+            </div>
+            <p class="rodape txt-azul" style="font-weight: bold;"><i class="fa-solid fa-link"></i> Âncora: Aulas 12 e 13 — Embalagens logísticas</p>
+        </section>
+
+        <!-- Slide 17 -->
+        <section data-background-color="#1A1A1A">
+            <h2 class="txt-laranja">AGORA — CRUZEM OS DOCUMENTOS</h2>
+            
+            <div class="flow-container" style="flex-wrap: nowrap; justify-content: center; gap: 10px;">
+                <div class="flow-step" style="padding: 15px 25px; font-size: 20px;">OC</div>
+                <i class="fa-solid fa-arrow-right flow-arrow" style="font-size: 20px;"></i>
+                <div class="flow-step" style="padding: 15px 25px; font-size: 20px;">DANFE</div>
+                <i class="fa-solid fa-arrow-right flow-arrow" style="font-size: 20px;"></i>
+                <div class="flow-step" style="padding: 15px 25px; font-size: 20px; background:var(--senac-laranja);">DACTE</div>
+                <i class="fa-solid fa-arrow-right flow-arrow" style="font-size: 20px;"></i>
+                <div class="flow-step" style="padding: 15px 25px; font-size: 20px; background:var(--positivo);">Anexo Qtd</div>
+                <i class="fa-solid fa-arrow-right flow-arrow" style="font-size: 20px;"></i>
+                <div class="flow-step" style="padding: 15px 25px; font-size: 20px; background:var(--alerta);">Fotos (Quali)</div>
+            </div>
+            
+            <div class="glass-card" style="margin-top: 50px; text-align: left; padding: 30px;">
+                <p>Para cada produto: compare <strong>OC × DANFE × DACTE × Qtd Recebida (Anexo) × Fotos</strong>.</p>
+                <p class="txt-laranja" style="font-weight:bold; margin-top:20px;">Registrem todas as divergências encontradas antes de responder as questões.</p>
+            </div>
+            
+            <p class="rodape txt-branco" style="font-size: 20px !important;">
+                <i class="fa-solid fa-check txt-verde"></i> Consulta a material: <strong>Liberada</strong> | 
+                <i class="fa-solid fa-xmark txt-vermelho"></i> Copiar da outra equipe sem entender: <strong>Bloqueada</strong>
+            </p>
+        </section>
+
+        <!-- Slide 18 -->
+        <section data-background-color="#1A1A1A">
+            <div class="grid-2" style="grid-template-columns: 200px 1fr; align-items: start;">
+                <div class="q-number">Q1</div>
+                <div class="q-box">
+                    <p>Liste TODAS as divergências encontradas ao cruzar os documentos entre si, com o Anexo de Quantidade e com as fotos de chegada.</p>
+                    <p style="margin-top: 20px; font-weight: bold; color: var(--senac-laranja) !important;">Para cada divergência, indique:<br>1. Qual documento/evidência<br>2. Qual produto<br>3. Qual é o problema matemático ou físico</p>
+                </div>
+            </div>
+            <p class="rodape-solto txt-branco"><i class="fa-solid fa-pen-to-square"></i> Registrem no Caso do Aluno — Ato 1</p>
+        </section>
+
+        <!-- Slide 19 -->
+        <section data-background-color="#F2F2F2">
+            <h2>Referência — Três tipos de divergência</h2>
+            <div class="grid-3" style="margin-top: 50px;">
+                <div class="card card-azul bloco-left fragment">
+                    <h4 class="txt-azul"><i class="fa-solid fa-file-contract"></i> DOCUMENTAL</h4>
+                    <p>Conflito nos papéis: OC × DANFE × DACTE não batem.</p>
+                    <p style="margin-top: 15px; font-size: 20px !important;"><em>Ex: Fornecedor faturou a mais (NF errada).</em></p>
+                </div>
+                <div class="card card-laranja bloco-left fragment">
+                    <h4 class="txt-laranja"><i class="fa-solid fa-boxes-packing"></i> FÍSICA</h4>
+                    <p>O que chegou não bate com o que a nota (DANFE) diz.</p>
+                    <p style="margin-top: 15px; font-size: 20px !important;"><em>Ex: Faltou volume na hora de descarregar (Avessia).</em></p>
+                </div>
+                <div class="card card-vermelho bloco-left fragment">
+                    <h4 class="txt-vermelho"><i class="fa-solid fa-virus"></i> QUALITATIVA</h4>
+                    <p>A quantidade bate, mas o produto/embalagem fere a ficha técnica.</p>
+                    <p style="margin-top: 15px; font-size: 20px !important;"><em>Ex: Amassado, rasgado, molhado, vencido.</em></p>
+                </div>
+            </div>
+            <p class="rodape txt-azul" style="font-weight: bold;"><i class="fa-solid fa-link"></i> Âncora: Aula 08 — Conferência quantitativa, qualitativa e cega</p>
+        </section>
+
+        <!-- Slide 20 -->
+        <section data-background-color="#F7941D">
+            <div class="flex-center glow-box" style="background: rgba(26,26,26,0.1); border-radius: 40px; padding: 60px; max-width: 800px; margin: 0 auto;">
+                <h1 class="big-number txt-preto">20 min</h1>
+                <h2 class="txt-preto" style="margin-top: 30px;">Identifiquem todas as divergências</h2>
+            </div>
+        </section>
+
+        <!-- Slide 21 -->
+        <section data-background-color="#1A1A1A">
+            <div class="grid-2" style="grid-template-columns: 200px 1fr; align-items: start;">
+                <div class="q-number">Q2</div>
+                <div class="q-box">
+                    <p>Para cada divergência encontrada, qual é a decisão técnica correta?</p>
+                    <ul style="margin: 20px 0 20px 40px; font-weight: bold; color: var(--senac-laranja) !important; font-size: 32px !important;">
+                        <li>ACEITAR</li>
+                        <li>ACEITAR COM RESSALVA</li>
+                        <li>RECUSAR PARCIALMENTE</li>
+                        <li>RECUSAR TOTALMENTE</li>
+                    </ul>
+                    <p>Justifique cada decisão com base técnica — cite o documento e o motivo operacional.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 22 -->
+        <section data-background-color="#F2F2F2">
+            <h2>Referência — Decisões no recebimento</h2>
+            <div class="grid-2">
+                <div class="card card-verde bloco-left fragment">
+                    <h4 class="txt-verde"><i class="fa-solid fa-circle-check"></i> ACEITAR</h4>
+                    <p style="font-size: 26px !important;">Tudo perfeito em quantidade, documentação e qualidade. Baixa no sistema e vai para estoque.</p>
+                </div>
+                <div class="card card-laranja bloco-left fragment">
+                    <h4 class="txt-laranja"><i class="fa-solid fa-triangle-exclamation"></i> ACEITAR C/ RESSALVA</h4>
+                    <p style="font-size: 26px !important;">Divergência menor, mas que deve ser documentada formalmente (no verso do CT-e / Termo de NC).</p>
+                </div>
+                <div class="card bloco-left fragment" style="border-top: 10px solid #D35400;">
+                    <h4 style="color: #D35400 !important;"><i class="fa-solid fa-cubes-stacked"></i> RECUSAR PARCIALMENTE</h4>
+                    <p style="font-size: 26px !important;">Aceita a parte que está conforme e devolve fisicamente o restante com a devida ressalva documental.</p>
+                </div>
+                <div class="card card-vermelho bloco-left fragment">
+                    <h4 class="txt-vermelho"><i class="fa-solid fa-ban"></i> RECUSAR TOTALMENTE</h4>
+                    <p style="font-size: 26px !important;">Não conformidade grave que compromete a integridade ou rastreabilidade de todo o lote entregue.</p>
+                </div>
+            </div>
+            <p class="rodape txt-azul" style="font-weight: bold;"><i class="fa-solid fa-link"></i> Âncora: Aula 10 — Fronteira da responsabilidade e fluxo de entrada</p>
+        </section>
+
+        <!-- Slide 23 -->
+        <section data-background-color="#1A1A1A">
+            <div class="grid-2" style="grid-template-columns: 200px 1fr; align-items: start;">
+                <div class="q-number">Q3</div>
+                <div class="q-box" style="border-color: var(--alerta);">
+                    <p><strong class="txt-laranja">Produto 04 — Farinha Milho Cebola e Alho:</strong></p>
+                    <p style="margin-top: 15px;">Com base na foto e na ficha técnica, qual é o risco específico do rasgo na embalagem BOPP metalizada?</p>
+                    <p style="margin-top: 15px;">O que você faria com os 2 fardos afetados? Onde ficam enquanto aguardam a decisão do fornecedor?</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 24 -->
+        <section data-background-color="#1A1A1A">
+            <div class="grid-2" style="grid-template-columns: 200px 1fr; align-items: start;">
+                <div class="q-number">Q4</div>
+                <div class="q-box" style="border-color: var(--alerta);">
+                    <p><strong class="txt-laranja">Produto 05 — Feijão Rosalito Preto:</strong></p>
+                    <p style="margin-top: 15px;">A umidade na base do fardo indica falha em qual etapa logística (Mão de obra, Transporte...)?</p>
+                    <p style="margin-top: 15px;">Que tipo de conferência a detectou? Qual é o risco microbiológico? O que você deve fazer?</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 25 -->
+        <section data-background-color="#1A1A1A">
+            <div class="grid-2" style="grid-template-columns: 200px 1fr; align-items: start;">
+                <div class="q-number">Q5</div>
+                <div class="q-box">
+                    <p>A auditoria precisa de um rastro contábil e de qualidade formal.</p>
+                    <p style="margin-top: 15px;">Qual documento você preencheria para formalizar todas as divergências qualitativas e quantitativas encontradas?</p>
+                    <p style="margin-top: 15px; color: var(--senac-laranja) !important; font-weight: bold;">O que esse documento deve conter obrigatoriamente e quem deve assinar?</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 26 -->
+        <section data-background-color="#F7941D">
+            <div class="flex-center glow-box" style="background: rgba(26,26,26,0.1); border-radius: 40px; padding: 60px; max-width: 800px; margin: 0 auto;">
+                <h1 class="big-number txt-preto">30 min</h1>
+                <h2 class="txt-preto" style="margin-top: 30px;">Tomem as decisões e<br>registrem formalmente</h2>
+            </div>
+        </section>
+
+        <!-- Slide 27 -->
+        <section data-background-color="#1A1A1A">
+            <h2 class="txt-laranja" style="text-align: left;"><i class="fa-solid fa-desktop"></i> AGORA — REGISTREM NO MARKETUP</h2>
+            <div class="grid-4" style="gap: 20px; margin-top: 40px;">
+                <div class="glass-card flex-center" style="padding: 20px;">
+                    <i class="fa-solid fa-arrow-right-to-bracket txt-verde icon-med"></i>
+                    <p style="font-size: 26px !important;"><strong>1. Registrar ENTRADA</strong><br><br>Lance as quantidades exatas dos produtos ACEITOS que vão para o estoque.</p>
+                </div>
+                <div class="glass-card flex-center" style="padding: 20px;">
+                    <i class="fa-solid fa-arrow-right-from-bracket txt-vermelho icon-med"></i>
+                    <p style="font-size: 26px !important;"><strong>2. Registrar DEVOLUÇÃO</strong><br><br>Registre os itens RECUSADOS (parcial/total) sinalizando o motivo técnico gerado.</p>
+                </div>
+                <div class="glass-card flex-center" style="padding: 20px;">
+                    <i class="fa-solid fa-triangle-exclamation txt-laranja icon-med"></i>
+                    <p style="font-size: 26px !important;"><strong>3. Produtos com RESSALVA</strong><br><br>Registre a entrada comum, mas insira uma nota/observação de NC no sistema ERP.</p>
+                </div>
+                <div class="glass-card flex-center" style="padding: 20px; border: 2px dashed var(--senac-laranja) !important;">
+                    <i class="fa-solid fa-check-double txt-laranja icon-med"></i>
+                    <p style="font-size: 26px !important; color:var(--senac-laranja) !important; font-weight:bold;">4. Confirmar Estoque<br><br>Verifique se o saldo final reflete a realidade aceita.</p>
+                </div>
+            </div>
+            <p class="rodape txt-branco"><i class="fa-solid fa-chart-pie"></i> Este registro digital será a base matemática dos KPIs do Ato 3</p>
+        </section>
+
+        <!-- Slide 28 -->
+        <section data-background-color="#004587">
+            <div class="flex-center">
+                <i class="fa-solid fa-comments icon-large txt-laranja icon-float"></i>
+                <h1 class="txt-branco">PLENÁRIA — ATO 1</h1>
+                <h2 class="txt-laranja">Cada equipe tem 2 minutos</h2>
+            </div>
+            
+            <div class="glass-card" style="width: 80%; margin: 30px auto; text-align: left;">
+                <p>Apresentem as divergências encontradas e as decisões tomadas nos Qs 1 a 5.</p>
+                <p style="color: var(--senac-laranja) !important; font-weight: bold; margin-top:15px;"><i class="fa-solid fa-chalkboard-user"></i> O professor não corrige agora. Ele anota as diferenças de decisão entre as equipes no quadro.</p>
+            </div>
+            <p class="rodape txt-branco" style="text-align: center;">O gabarito definitivo e comentado vem no final da Aula 2</p>
+        </section>
+
+        <!-- ================= BLOCO 3: ATO 2 ARMAZÉM (Slides 29 a 38) ================= -->
+
+        <!-- Slide 29 -->
+        <section data-background-color="#004587">
+            <!-- Fundo dinâmico simulando prateleiras lotadas -->
+            <div style="position: absolute; width: 100%; height: 100%; z-index:-1; opacity: 0.15; background: repeating-linear-gradient( 0deg, transparent, transparent 40px, #fff 40px, #fff 45px );"></div>
+            
+            <i class="fa-solid fa-warehouse icon-large txt-laranja icon-float"></i>
+            <h1 class="txt-branco">ATO 2</h1>
+            <h2 class="txt-laranja" style="letter-spacing: 2px;">O Armazém Não Comporta</h2>
+            <hr style="border-color: rgba(255,255,255,0.2); margin: 30px auto; width: 60%;">
+            <p class="txt-branco" style="font-family: monospace !important; color: var(--alerta) !important; font-weight:bold; font-size:40px !important;">[WARNING] > Capacidade Sistêmica: 92% | Requer decisão logística avançada</p>
+        </section>
+
+        <!-- Slide 30 -->
+        <section data-background-color="#F2F2F2">
+            <h2>Planta simplificada — Armazém Noroeste Ltda.</h2>
+            <div class="planta-grid">
+                <div class="area-box area-a fragment">
+                    <i class="fa-solid fa-pallet" style="font-size:50px; margin-bottom:10px;"></i>
+                    <h3 style="margin-bottom: 10px;">ÁREA A</h3>
+                    <p style="font-size: 24px !important;">Temperatura Ambiente<br>Porta-pallets convencional (3 níveis)<br><strong style="font-size: 30px !important;">40% Livre</strong></p>
+                </div>
+                <div class="area-box area-b fragment">
+                    <i class="fa-solid fa-temperature-arrow-down" style="font-size:50px; margin-bottom:10px;"></i>
+                    <h3 style="margin-bottom: 10px;">ÁREA B (Câmara Fria)</h3>
+                    <p style="font-size: 24px !important;">Temperatura: 2–8°C<br>Sistema Flow-rack dinâmico<br><strong style="font-weight: 800; text-shadow: 0 0 10px rgba(0,0,0,0.5);">Atenção: Apenas 8% Livre</strong></p>
+                </div>
+                <div class="area-box corredor-box fragment">
+                    <h3 style="margin: 0; letter-spacing: 4px;"><i class="fa-solid fa-truck-moving txt-laranja"></i> CORREDOR CENTRAL (Layout em U) — Doca ao fundo</h3>
+                </div>
+                <div class="area-box area-c fragment bg-red" style="grid-column: 1 / span 2; background: var(--alerta);">
+                    <i class="fa-solid fa-skull-crossbones" style="font-size:50px; margin-bottom:10px;"></i>
+                    <h3 style="margin-bottom: 5px;">ÁREA C — QUARENTENA</h3>
+                    <p style="font-size: 24px !important;">Bloqueada internamente via WMS para produtos em Não Conformidade (NC)</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 31 -->
+        <section data-background-color="#1A1A1A">
+            <div class="grid-2" style="grid-template-columns: 200px 1fr; align-items: start;">
+                <div class="q-number">Q6</div>
+                <div class="q-box">
+                    <p>Onde você aloca cada produto ACEITO do lote Rosalito?</p>
+                    <p style="margin-top: 15px; font-size: 30px !important;">Considere as características de resfriamento, sensibilidade, as imposições da <strong>Ficha Técnica</strong> e o espaço nos sistemas de armazenagem de cada área.</p>
+                    <p style="margin-top: 20px; font-weight: bold; color: var(--senac-laranja) !important;"><i class="fa-solid fa-pen"></i> Justifique produto por produto.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 32 -->
+        <section data-background-color="#F2F2F2">
+            <h2>Referência — Sistemas e princípios</h2>
+            <div class="grid-3" style="margin-top: 50px;">
+                <div class="card card-azul bloco-left fragment tech-border_anim">
+                    <h4 class="txt-azul" style="font-size:28px !important;"><i class="fa-solid fa-pallet txt-azul"></i> Porta-pallets Conv.</h4>
+                    <p style="font-size: 22px !important;">Permite operação solta (FIFO ou LIFO) dependendo da TI.<br><strong>(Aplicado na Área A)</strong></p>
+                </div>
+                <div class="card card-laranja bloco-left fragment tech-border_anim">
+                    <h4 class="txt-laranja" style="font-size:28px !important;"><i class="fa-solid fa-cubes-stacked txt-laranja"></i> Flow-rack (Gravidade)</h4>
+                    <p style="font-size: 22px !important;">Opera SEMPRE fisicamente em modelo <strong>FIFO</strong>. Ideal para validade curta.<br><strong>(Aplicado na Área B)</strong></p>
+                </div>
+                <div class="card card-vermelho bloco-left fragment tech-border_anim">
+                    <h4 class="txt-vermelho" style="font-size:28px !important;"><i class="fa-solid fa-ban txt-vermelho"></i> Quarentena Lógica</h4>
+                    <p style="font-size: 22px !important;">Segregação física ou lógica de produtos em NC aguardando devolução.<br><strong>(Aplicado na Área C)</strong></p>
+                </div>
+            </div>
+            
+            <div class="destaque-msg fragment glow-box" style="margin-top: 40px; background: rgba(0, 69, 135, 0.1); border-color: var(--senac-azul); color: var(--preto) !important; width:90%;">
+                <i class="fa-solid fa-lightbulb txt-laranja"></i> <strong>Pense:</strong> O Arroz Integral e o Feijão têm validade de apenas 6 meses. Porém, o Flow-rack (Área B) está com 8% livre. O que a logística prioriza aqui?
+            </div>
+            <p class="rodape txt-azul" style="font-weight: bold;"><i class="fa-solid fa-link"></i> Âncora: Aula 09 — Sistemas de armazenagem</p>
+        </section>
+
+        <!-- Slide 33 -->
+        <section data-background-color="#1A1A1A">
+            <div class="grid-2" style="grid-template-columns: 200px 1fr; align-items: start;">
+                <div class="q-number">Q7</div>
+                <div class="q-box">
+                    <p>O Flow-rack (Área B) opera obrigatoriamente por qual princípio mecânico de estoque — <strong class="txt-laranja">FIFO</strong> ou <strong class="txt-laranja">LIFO</strong>?</p>
+                    <p style="margin-top: 20px;">Por que a escolha desse princípio arquitetônico é crítica operacionalmente para produtos com validade curta como os cereais da Rosalito?</p>
+                    <p style="margin-top: 15px; font-weight:bold; font-style:italic;">O que o armazém arrisca se colocar LIFO num sistema assim?</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 34 -->
+        <section data-background-color="#1A1A1A">
+            <div class="grid-2" style="grid-template-columns: 200px 1fr; align-items: start;">
+                <div class="q-number">Q8</div>
+                <div class="q-box" style="border-color: var(--alerta);">
+                    <p>Os fardos físicos com NC (<span class="txt-vermelho">Farinha BOPP rasgada e Feijão úmido</span>) devem obrigatoriamente aguardar na Área C.</p>
+                    <p style="margin-top: 20px;">Explique por que é tecnicamente incorreto e perigoso misturá-los com o estoque regular de A ou B.</p>
+                    <p style="margin-top: 15px; font-weight:bold; color:var(--senac-laranja) !important;"><i class="fa-solid fa-list-ol"></i> Cite pelo menos 3 razões operacionais/sanitárias.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 35 -->
+        <section data-background-color="#1A1A1A">
+            <div class="grid-2" style="grid-template-columns: 200px 1fr; align-items: start;">
+                <div class="q-number">Q9</div>
+                <div class="q-box">
+                    <p>Como você <strong>endereçaria tecnicamente</strong> os produtos armazenados na Área A (Porta-Pallets)?</p>
+                    <p style="margin-top: 20px;">Descreva a lógica alfa-numérica de endereçamento que usaria (corredor, módulo e nível).</p>
+                    <p style="margin-top: 15px; color:var(--senac-laranja) !important; font-size: 30px !important;">Considere:<br>1. Giro do produto (Curva ABC local)<br>2. Peso nominal dos fardos<br>3. Ergonomia humana (NR-17)</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 36 -->
+        <section data-background-color="#F2F2F2">
+            <h2>Referência — Endereçamento de armazenagem</h2>
+            
+            <div class="flex-center" style="background: var(--senac-azul); color: var(--branco); padding: 25px; border-radius: 20px; font-size: 45px; font-weight: bold; margin: 30px 0;">
+                <span class="txt-laranja" style="font-family: monospace;">A</span> (Corredor) - 
+                <span class="txt-laranja" style="font-family: monospace;">02</span> (Módulo) - 
+                <span class="txt-laranja" style="font-family: monospace;">01</span> (Nível)
+            </div>
+
+            <div class="grid-3" style="margin-top: 30px;">
+                <div class="card card-verde bloco-left fragment">
+                    <i class="fa-solid fa-arrows-down-to-line txt-verde icon-med"></i>
+                    <p style="font-weight: bold;">Giro x Caminhada</p>
+                    <p>Corredores frontais e módulos iniciais para Curva A.</p>
+                </div>
+                <div class="card card-laranja bloco-left fragment">
+                    <i class="fa-solid fa-person-arrow-down-to-line txt-laranja icon-med"></i>
+                    <p style="font-weight: bold;">Peso x Nível</p>
+                    <p>Produtos pesados em 01 (Chão) para evitar fadiga / NR-17.</p>
+                </div>
+                <div class="card card-vermelho bloco-left fragment">
+                    <i class="fa-regular fa-calendar txt-vermelho icon-med"></i>
+                    <p style="font-weight: bold;">Acesso x Validade</p>
+                    <p>Vence antes? Posição frontal, visível e ergonômica.</p>
+                </div>
+            </div>
+            
+            <p class="rodape txt-azul" style="font-weight: bold;"><i class="fa-solid fa-link"></i> Âncora: Aula 15 do Bloco A — Endereçamento (em breve!)</p>
+        </section>
+
+        <!-- Slide - Demonstração Endereçamento -->
+        <section data-background-image="Enderecamento_palete.png" data-background-size="contain" data-background-color="#FFFFFF"></section>
+
+        <!-- Slide 37 -->
+        <section data-background-color="#1A1A1A">
+            <div class="grid-2" style="grid-template-columns: 200px 1fr; align-items: start;">
+                <div class="q-number">Q10</div>
+                <div class="q-box" style="border-color: var(--positivo);">
+                    <p>O supervisor solicita uma proposta para o <strong class="txt-laranja">corredor central</strong>.</p>
+                    <p style="margin-top: 15px; font-size: 32px !important;">Atualmente num Layout U, ele gera gargalos de trânsito de empilhadeiras porque entrada e saída da doca se cruzam.</p>
+                    <p style="margin-top: 20px; color:var(--senac-laranja) !important;">Com base nos tipos teóricos de layout (I, L ou U modificado), o que você propõe mudar? Qual a real <strong>vantagem operacional</strong> dessa ideia?</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 38 -->
+        <section data-background-color="#004587">
+            <div class="flex-center">
+                <i class="fa-solid fa-comments icon-large txt-laranja icon-float"></i>
+                <h1 class="txt-branco">PLENÁRIA — ATO 2</h1>
+                <h2 class="txt-laranja">Cada equipe tem 2 minutos</h2>
+            </div>
+            
+            <div class="glass-card" style="width: 80%; margin: 30px auto; text-align: left;">
+                <ul style="font-size:36px !important; line-height:1.6;">
+                    <li><i class="fa-solid fa-angle-right txt-laranja"></i> Onde cada produto da Rosalito foi alocado afinal?</li>
+                    <li><i class="fa-solid fa-angle-right txt-laranja"></i> Qual endereçamento protegerá a NR-17?</li>
+                    <li><i class="fa-solid fa-angle-right txt-laranja"></i> Qual melhoria de Layout mitigou o gargalo da doca?</li>
+                </ul>
+            </div>
+            <p class="rodape-solto txt-branco" style="text-align: center;"><i class="fa-solid fa-pen"></i> O Professor registra de forma comparativa no quadro.</p>
+        </section>
+
+        <!-- ================= BLOCO 4: ATO 3 POP E KPIS (Slides 39 a 44) ================= -->
+
+        <!-- Slide 39 -->
+        <section data-background-color="#004587">
+            <i class="fa-solid fa-clipboard-list icon-large txt-laranja icon-float"></i>
+            <h1 class="txt-branco">ATO 3</h1>
+            <h2 class="txt-laranja" style="letter-spacing: 2px;">A Auditoria Chegou</h2>
+            <hr style="border-color: rgba(255,255,255,0.2); margin: 30px auto; width: 60%;">
+            <p class="txt-branco" style="font-family: monospace !important; color: var(--branco) !important;">[DATA_GAP]: 3 semanas decorridas no cenário.</p>
+            <p class="txt-branco" style="font-size: 32px !important; margin-top:20px;">O cliente exigiu um documento mestre que <strong>prove</strong> e controle como vocês garantem que a qualidade da carga recebida é segura.</p>
+        </section>
+
+        <!-- Slide 40 -->
+        <section data-background-color="#F2F2F2">
+            <h2>Procedimento Operacional Padrão — POP</h2>
+            
+            <div class="card card-azul bloco-left" style="margin-bottom: 40px; border-radius:10px;">
+                <p>É o código-fonte humano. Um documento formal que descreve minuciosamente, passo a passo, como uma atividade logística deve ser executada para garantir que seja <strong class="txt-azul">padronizada</strong>, <strong class="txt-azul">rastreável</strong> e <strong class="txt-azul">auditável ISO 9001</strong>.</p>
+            </div>
+            
+            <div class="grid-3">
+                <div class="card fragment" style="text-align:center; padding:20px; border-left: 5px solid var(--positivo);"><h4 class="txt-verde"><i class="fa-solid fa-clone"></i> Padronização</h4><p style="font-size:20px !important;">Todos fazem igual.</p></div>
+                <div class="card fragment" style="text-align:center; padding:20px; border-left: 5px solid var(--senac-laranja);"><h4 class="txt-laranja"><i class="fa-solid fa-satellite-dish"></i> Rastreabilidade</h4><p style="font-size:20px !important;">Se errar, a gente acha onde.</p></div>
+                <div class="card fragment" style="text-align:center; padding:20px; border-left: 5px solid var(--alerta);"><h4 class="txt-vermelho"><i class="fa-solid fa-magnifying-glass-chart"></i> Evidência</h4><p style="font-size:20px !important;">A auditoria comprova e atesta.</p></div>
+            </div>
+            
+            <div class="destaque-msg fragment" style="background: rgba(15, 110, 86, 0.1); border-color: var(--positivo); color: var(--preto) !important; width:100%; box-sizing:border-box;">
+                <i class="fa-solid fa-angles-right txt-verde"></i> Vocês acabaram de vivenciar e ajustar um recebimento caótico. Agora, vão escrever a regra para que o caos não volte.
+            </div>
+        </section>
+
+        <!-- Slide 41 -->
+        <section data-background-color="#F2F2F2">
+            <h2>Seu POP deve conter: (Ato 3 - Artefato Mestre)</h2>
+            <div class="bloco-left" style="width: 90%; margin: 0 auto; background: var(--branco); padding:40px; border-radius:20px; box-shadow:0 10px 30px rgba(0,0,0,0.1);">
+                
+                <div class="fragment" style="display: flex; align-items: center; margin-bottom: 25px; border-bottom: 1px dashed #ccc; padding-bottom: 15px;">
+                    <div style="background: var(--senac-azul); color: var(--branco); font-weight: bold; border-radius: 10px; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 30px; margin-right: 20px;">01</div>
+                    <p style="margin: 0; font-weight:bold;">Fluxograma visual do processo <span style="font-weight:normal; font-size:26px !important; color:#666;">(início, etapas, decisões Sim/Não cruzadas, fim)</span></p>
+                </div>
+                
+                <div class="fragment" style="display: flex; align-items: center; margin-bottom: 25px; border-bottom: 1px dashed #ccc; padding-bottom: 15px;">
+                    <div style="background: var(--senac-azul); color: var(--branco); font-weight: bold; border-radius: 10px; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 30px; margin-right: 20px;">02</div>
+                    <p style="margin: 0; font-weight:bold;">Descrição textual lógica <span style="font-weight:normal; font-size:26px !important; color:#666;">(da placa do caminhão do lado de fora até o nível do pallet)</span></p>
+                </div>
+                
+                <div class="fragment" style="display: flex; align-items: center; margin-bottom: 25px; border-bottom: 1px dashed #ccc; padding-bottom: 15px;">
+                    <div style="background: var(--senac-laranja); color: var(--preto); font-weight: bold; border-radius: 10px; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 30px; margin-right: 20px;">03</div>
+                    <p style="margin: 0; font-weight:bold;">Matriz de Decisão <span style="font-weight:normal; font-size:26px !important; color:#666;">(critérios imutáveis para: Aceitar, Ressalvar, Colocar em Quarentena, Recusar)</span></p>
+                </div>
+
+                <div class="fragment" style="display: flex; align-items: center; margin-bottom: 25px; border-bottom: 1px dashed #ccc; padding-bottom: 15px;">
+                    <div style="background: var(--senac-azul); color: var(--branco); font-weight: bold; border-radius: 10px; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 30px; margin-right: 20px;">04</div>
+                    <p style="margin: 0; font-weight:bold;">Inventário Documental obrigatório <span style="font-weight:normal; font-size:26px !important; color:#666;">(OC, DANFE, DACTE, Ficha Técnica, Termos)</span></p>
+                </div>
+                
+                <div class="fragment" style="display: flex; align-items: center;">
+                    <div style="background: var(--alerta); color: var(--branco); font-weight: bold; border-radius: 10px; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 30px; margin-right: 20px;"><i class="fa-solid fa-chart-simple"></i></div>
+                    <p style="margin: 0; font-weight:bold;">Monitoramento Técnico (KPIs) <span style="font-weight:normal; font-size:26px !important; color:#666;">(Mínimo de 3 metas numéricas, com suas fórmulas de cálculo descritas)</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 42 -->
+        <section data-background-color="#1A1A1A">
+            <h2 class="txt-branco">KPIs que seu POP deve monitorar</h2>
+            <div class="grid-3" style="margin-top: 40px;">
+                <div class="glass-card bloco-left fragment tech-border_anim" style="border-top: 5px solid var(--positivo) !important;">
+                    <h4 class="txt-verde"><i class="fa-solid fa-bullseye"></i> Acurácia</h4>
+                    <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:10px; margin: 15px 0;">
+                        <p style="font-family:monospace; font-size: 20px !important; margin:0;" class="txt-branco">[(Entregas SEM div) / (Total entregas)] x 100</p>
+                    </div>
+                    <p class="txt-verde" style="font-weight:bold; font-size: 28px !important;">Meta Base: ≥ 98%</p>
+                </div>
+                
+                <div class="glass-card bloco-left fragment tech-border_anim" style="border-top: 5px solid var(--senac-laranja) !important;">
+                    <h4 class="txt-laranja"><i class="fa-solid fa-stopwatch"></i> Lead Time Doca</h4>
+                    <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:10px; margin: 15px 0;">
+                        <p style="font-family:monospace; font-size: 20px !important; margin:0;" class="txt-branco">Σ(Tempo doca) / (Total de veículos recebidos)</p>
+                    </div>
+                    <p class="txt-laranja" style="font-weight:bold; font-size: 28px !important;">Meta Base: ≤ 120 min</p>
+                </div>
+
+                <div class="glass-card bloco-left fragment tech-border_anim" style="border-top: 5px solid var(--alerta) !important;">
+                    <h4 class="txt-vermelho"><i class="fa-solid fa-triangle-exclamation"></i> % de NC / Fornec.</h4>
+                    <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:10px; margin: 15px 0;">
+                        <p style="font-family:monospace; font-size: 20px !important; margin:0;" class="txt-branco">[(Entregas COM NC) / (Entregas F. X)] x 100</p>
+                    </div>
+                    <p class="txt-vermelho" style="font-weight:bold; font-size: 28px !important;">Meta Base: ≤ 2%</p>
+                </div>
+            </div>
+            
+            <p class="rodape txt-laranja" style="background: rgba(247, 148, 29, 0.1); border-radius: 5px; padding: 15px; font-weight:bold;"><i class="fa-solid fa-desktop"></i> Usem os dados literais que lançaram no MarketUp hoje para rodar os KPIs do painel da Operação Galpão.</p>
+            <p class="rodape-solto" style="font-size: 16px !important; border:none; margin-top:20px; opacity:0.4;">Âncora: Aula 10 — Indicadores de desempenho no recebimento | UC02</p>
+        </section>
+
+        <!-- Slide 43 -->
+        <section data-background-color="#F7941D">
+            <div class="flex-center glow-box" style="background: rgba(26,26,26,0.05); border-radius: 40px; padding: 60px; max-width: 900px; margin: 0 auto; box-shadow: inset 0 0 50px rgba(0,0,0,0.05);">
+                <h1 class="big-number txt-preto" style="text-shadow: none;">80 min</h1>
+                <h2 class="txt-preto" style="margin-top: 30px;">Elaborem o POP + <br>Calculem KPIs (MarketUp)</h2>
+            </div>
+            <p class="rodape txt-preto" style="border-top-color: rgba(0,0,0,0.2); font-weight:bold;"><i class="fa-solid fa-user-tie"></i> Professor circula e orienta — disponível para dúvidas textuais e sistêmicas de processo.</p>
+        </section>
+
+        <!-- ================= BLOCO 5: PLENÁRIA E FECHAMENTO (Slides 44 a 50) ================= -->
+
+        <!-- Slide 44 -->
+        <section data-background-color="#1A1A1A">
+            <h2 class="txt-laranja" style="text-align: left; margin-bottom: 40px;"><i class="fa-solid fa-microphone-lines icon-float"></i> APRESENTAÇÕES FINAIS</h2>
+            
+            <div class="grid-2" style="gap: 30px;">
+                <div class="glass-card fragment" style="border-left: 5px solid var(--senac-azul) !important; text-align: left;">
+                    <i class="fa-regular fa-clock txt-azul" style="font-size:50px; margin-bottom:15px;"></i>
+                    <p style="font-weight:bold; font-size: 32px !important;">Relógio Operacional</p>
+                    <p style="font-size: 26px !important;">Cada equipe fará o briefing completo do POP e decisões da empresa em no máximo <strong>5 minutos</strong> cravados.</p>
+                </div>
+                
+                <div class="glass-card fragment" style="border-left: 5px solid var(--alerta) !important; text-align: left;">
+                    <i class="fa-solid fa-person-circle-question txt-vermelho" style="font-size:50px; margin-bottom:15px;"></i>
+                    <p style="font-weight:bold; font-size: 32px !important;">Defesa Técnica (Sorteio)</p>
+                    <p style="font-size: 26px !important;">O professor direcionará <strong>1 pergunta técnica incisiva</strong> a um membro sorteado da equipe e todos devem possuir o domínio.</p>
+                </div>
+            </div>
+            
+            <div class="destaque-msg fragment pulseGlow" style="background: rgba(15, 110, 86, 0.2); width:100%; box-sizing:border-box;">
+                <i class="fa-solid fa-trophy txt-verde"></i> Não existe equipe certa ou errada — existe equipe que aprendeu mais com o processo vivido hoje.
+            </div>
+        </section>
+
+        <!-- Slide 45 -->
+        <section data-background-color="#F7941D">
+            <div class="flex-center">
+                <h1 class="big-number txt-preto">5 min</h1>
+                <h2 class="txt-preto" style="margin-top: 40px; background: rgba(0,0,0,0.1); padding: 20px 40px; border-radius: 15px;">Apresenta: ______________</h2>
+            </div>
+            <p class="rodape txt-preto" style="border-top-color: rgba(0,0,0,0.2); font-weight:bold;"><i class="fa-solid fa-stopwatch"></i> Tempo extra do professor para arguição: 2 min / equipe</p>
+        </section>
+
+        <!-- Slide 46 -->
+        <section data-background-color="#004587">
+            <!-- HUD frame animado sutil -->
+            <div style="position: absolute; top:0; left:0; width:100%; height:100%; border: 2px dashed rgba(255,255,255,0.1); z-index:-1; margin:10px; box-sizing:border-box;"></div>
+            
+            <h1 class="txt-branco">O QUE A TÉCNICA DIZ</h1>
+            <h2 class="txt-laranja">Respostas esperadas do Gabarito</h2>
+            <div class="glass-card fragment" style="width: 85%; margin: 40px auto; text-align: left; background: rgba(0,0,0,0.2) !important;">
+                <p>O professor fará a conexão (De-Para) entre as decisões de vocês e o substrato teórico.</p>
+                <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 10px; margin-top: 20px; font-family: monospace; font-size: 20px !important;">
+                    <p class="txt-laranja" style="margin-bottom:10px;">> DEBATE ESTRUTURADO_</p>
+                    <p style="margin-bottom:10px;">- Q1 (Divergências): Arroz Int. (+3 NF), Mandioca (-1 fis.), Feijão (-2 OC subfat.), Milho/Feijão (NC Qualitativas em Imagem).</p>
+                    <p style="margin-bottom:10px;">- Q2 (Decisões): Aceites Parciais, Emissão de Termos de NC e Recusas Totais embasadas na RDC / Segurança.</p>
+                    <p class="txt-verde">> ANCORAGEM_: "Isso é exatamente o indicador 3 da competência crítica da UC02 estudada."</p>
+                </div>
+            </div>
+            <p class="rodape txt-branco" style="font-weight:bold;"><i class="fa-solid fa-hand-holding-heart"></i> Foco metodológico voltado estritamente ao aprendizado corretivo.</p>
+        </section>
+
+        <!-- Slide 47 -->
+        <section data-background-color="#FFFFFF">
+            <h2 class="txt-azul">O que vocês fizeram hoje — Mapa do Conhecimento</h2>
+            <div class="grid-4" style="gap: 15px; margin-top: 30px;">
+                <div class="card fragment tech-border_anim" style="background:#F2F2F2; padding:20px; box-shadow:none;">
+                    <span style="font-size:16px; color:#666; font-weight:bold;">AULA 03</span><br><strong class="txt-azul" style="font-size:24px;">Logística & SCM</strong><br><span style="font-size:18px;">Papel da distribuidora regional</span>
+                </div>
+                <div class="card fragment tech-border_anim" style="background:#F2F2F2; padding:20px; box-shadow:none;">
+                    <span style="font-size:16px; color:#666; font-weight:bold;">AULA 08</span><br><strong class="txt-laranja" style="font-size:24px;">Conferências Doc/Fis</strong><br><span style="font-size:18px;">Quantitativa, Quali e Cega real</span>
+                </div>
+                <div class="card fragment tech-border_anim" style="background:#F2F2F2; padding:20px; box-shadow:none;">
+                    <span style="font-size:16px; color:#666; font-weight:bold;">AULA 09</span><br><strong class="txt-verde" style="font-size:24px;">Sist. Armazenagem</strong><br><span style="font-size:18px;">Alocação de fardos logísticos</span>
+                </div>
+                <div class="card fragment tech-border_anim" style="background:#F2F2F2; padding:20px; box-shadow:none;">
+                    <span style="font-size:16px; color:#666; font-weight:bold;">AULA 10</span><br><strong class="txt-vermelho" style="font-size:24px;">Responsabilidades</strong><br><span style="font-size:18px;">OC × DANFE × DACTE</span>
+                </div>
+                
+                <div class="card fragment tech-border_anim" style="background:#F2F2F2; padding:20px; box-shadow:none;">
+                    <span style="font-size:16px; color:#666; font-weight:bold;">AULA 11</span><br><strong class="txt-azul" style="font-size:24px;">Visão BPM/Fluxo</strong><br><span style="font-size:18px;">POP estruturado e condicional</span>
+                </div>
+                <div class="card fragment tech-border_anim" style="background:#F2F2F2; padding:20px; box-shadow:none;">
+                    <span style="font-size:16px; color:#666; font-weight:bold;">AULAS 12 e 13</span><br><strong class="txt-laranja" style="font-size:24px;">Engª de Embalagens</strong><br><span style="font-size:18px;">Análise BOPP Plástico / Atóxico</span>
+                </div>
+                <div class="card fragment tech-border_anim" style="background:#F2F2F2; padding:20px; box-shadow:none;">
+                    <span style="font-size:16px; color:#666; font-weight:bold;">AULA 14</span><br><strong class="txt-verde" style="font-size:24px;">Ergonomia / NRs</strong><br><span style="font-size:18px;">Consideração de volumes (NR-17)</span>
+                </div>
+                <div class="card fragment tech-border_anim" style="background:var(--senac-azul); padding:20px; box-shadow:none; color:white;">
+                    <br><strong class="txt-branco" style="font-size:28px;"><i class="fa-solid fa-puzzle-piece"></i> 100% Conectado</strong><br><span class="txt-laranja" style="font-size:18px; font-weight:bold;">Isso é a Operação Galpão.</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Slide 48 -->
+        <section data-background-color="#1A1A1A">
+            <h2 class="txt-branco">Próximas aulas <span style="font-weight: 400; opacity:0.6;">| O que a Operação revelou</span></h2>
+            <div class="grid-4" style="gap: 12px; margin-top: 30px;">
+                <div class="glass-card fragment" style="padding:15px; border-left: 4px solid var(--senac-laranja) !important;"><strong class="txt-laranja">15. Endereçamento</strong><p style="font-size:18px !important; margin:5px 0;">(A matemática alfa-numérica do Q9)</p></div>
+                <div class="glass-card fragment" style="padding:15px; border-left: 4px solid var(--senac-azul) !important;"><strong class="txt-azul">16. Codificação Tecn.</strong><p style="font-size:18px !important; margin:5px 0;">(Leitura EAN, GTIN14 e IoT/RFID)</p></div>
+                <div class="glass-card fragment" style="padding:15px; border-left: 4px solid var(--senac-azul) !important;"><strong class="txt-azul">17. Doc. de Controle Interno</strong><p style="font-size:18px !important; margin:5px 0;">(Termos de Cautela e Requisições)</p></div>
+                <div class="glass-card fragment" style="padding:15px; border-left: 4px solid var(--alerta) !important;"><strong class="txt-vermelho">18. NR6, NR23, NR26</strong><p style="font-size:18px !important; margin:5px 0;">(Segurança Crítica e EPI no armazém)</p></div>
+                <div class="glass-card fragment" style="padding:15px; border-left: 4px solid var(--positivo) !important;"><strong class="txt-verde">19. 5S e Manutenção</strong><p style="font-size:18px !important; margin:5px 0;">(Auditoria Housekeeping)</p></div>
+                <div class="glass-card fragment" style="padding:15px; border-left: 4px solid var(--senac-laranja) !important;"><strong class="txt-laranja">20. Metódos de Move.</strong><p style="font-size:18px !important; margin:5px 0;">(Transit Point / Milk Run aplicados)</p></div>
+                <div class="glass-card fragment" style="padding:15px; border-left: 4px solid var(--senac-azul) !important;"><strong class="txt-azul">21. WMS Avançado</strong><p style="font-size:18px !important; margin:5px 0;">(Software substituindo a contagem cega física lenta)</p></div>
+                <div class="glass-card fragment" style="padding:15px; border-left: 4px solid var(--alerta) !important; background:rgba(255,255,255,0.1) !important;"><strong class="txt-branco">22. Logística Reversa</strong><p style="font-size:18px !important; margin:5px 0;">(Devolução contábil e sistêmica de UC01)</p></div>
+            </div>
+            <div class="destaque-msg fragment pulseGlow" style="background: rgba(247, 148, 29, 0.1); border-color: var(--senac-laranja); width:90%; padding:15px;">
+                <i class="fa-solid fa-code-branch txt-laranja"></i> <strong class="txt-laranja">Lembrem-se:</strong> O que foi difícil ou pareceu abstrato hoje é exatamente o que vira aula dedicada nas próximas semanas.
+            </div>
+        </section>
+
+        <!-- Slide 49 -->
+        <section data-background-color="#F2F2F2">
+            <h2 class="txt-azul">Antes de ir — três perguntas para você (Metacognição)</h2>
+            <div class="grid-3" style="margin-top: 40px;">
+                <div class="card card-verde bloco-left fragment tech-border_anim">
+                    <i class="fa-solid fa-lightbulb txt-verde icon-med"></i>
+                    <p style="font-weight: bold; font-size: 30px !important;">O que eu entendi BEM nesta atividade?</p>
+                    <div style="border-bottom: 2px dashed #ccc; height: 100px; margin-top:20px; opacity:0.5;"></div>
+                </div>
+                <div class="card card-laranja bloco-left fragment tech-border_anim">
+                    <i class="fa-solid fa-circle-question txt-laranja icon-med"></i>
+                    <p style="font-weight: bold; font-size: 30px !important;">O que ainda NÃO está claro para mim?</p>
+                    <div style="border-bottom: 2px dashed #ccc; height: 100px; margin-top:20px; opacity:0.5;"></div>
+                </div>
+                <div class="card card-azul bloco-left fragment tech-border_anim">
+                    <i class="fa-solid fa-rotate-left txt-azul icon-med"></i>
+                    <p style="font-weight: bold; font-size: 30px !important;">Se eu fizesse de novo hoje, o que faria DIFERENTE?</p>
+                    <div style="border-bottom: 2px dashed #ccc; height: 100px; margin-top:20px; opacity:0.5;"></div>
+                </div>
+            </div>
+            
+            <p class="rodape txt-preto" style="font-weight:bold;"><i class="fa-solid fa-pen-clip txt-laranja"></i> Respondam nos blocos. O professor recolhe como Input de Dados (S&OP da aula) para planejar as Próximas Fases.</p>
+        </section>
+
+        <!-- Slide 50 -->
+        <section data-background-color="#004587">
+            <!-- Efeito final Grid Dinâmico -->
+            <div style="position: absolute; width: 100%; height: 100%; z-index:-1; opacity: 0.15; background-image: radial-gradient(var(--senac-laranja) 2px, transparent 2px); background-size: 60px 60px;"></div>
+            
+            <i class="fa-regular fa-calendar-check icon-large txt-verde icon-float"></i>
+            <h1 class="txt-branco">Operação concluída.</h1>
+            <h2 class="txt-laranja" style="margin: 30px 0;">Vocês fizeram logística de verdade hoje.</h2>
+            
+            <div class="glass-card fragment" style="width: 80%; margin: 40px auto; border:none !important; background: rgba(0,0,0,0.3) !important;">
+                <p>Cada decisão que tomaram — certa contábilmente ou errada processualmente — foi um protótipo de aprendizado real. É rigorosamente assim que profissionais de Excelência se formam no Senac:</p>
+                <p class="txt-laranja" style="font-weight:bold; font-size: 45px !important; margin-top:20px;">Lidando com a incerteza, errando e ajustando o algoritmo mental.</p>
+            </div>
+            
+        </section>
+
+    </div>
+</div>
+
+<!-- MENU DE SIMULADORES (ERP LEARNING) - MOVIDO PARA FORA DO REVEAL PARA EVITAR BLOQUEIO DE CLICK -->
+<div style="position: fixed; bottom: 30px; left: 40px; z-index: 99999; display: flex; gap: 10px; pointer-events: auto;">
+    <a href="app_ordem_compra.html" target="_blank" style="text-decoration:none;"><button style="background:var(--senac-azul); color:var(--branco); padding:10px 15px; font-family:'Montserrat'; font-size:16px; font-weight:bold; border:2px solid rgba(255,255,255,0.2); border-radius:30px; cursor:pointer; box-shadow:0 10px 20px rgba(0,0,0,0.3); transition:0.3s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"><i class="fa-solid fa-cart-arrow-down"></i> Simulador OC</button></a>
+    <a href="app_pedido_compra.html" target="_blank" style="text-decoration:none;"><button style="background:var(--senac-azul); color:var(--branco); padding:10px 15px; font-family:'Montserrat'; font-size:16px; font-weight:bold; border:2px solid rgba(255,255,255,0.2); border-radius:30px; cursor:pointer; box-shadow:0 10px 20px rgba(0,0,0,0.3); transition:0.3s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"><i class="fa-solid fa-file-invoice"></i> Simulador Ped. Compra</button></a>
+    <a href="app_conferencia_cega.html" target="_blank" style="text-decoration:none;"><button style="background:var(--senac-laranja); color:var(--preto); padding:10px 15px; font-family:'Montserrat'; font-size:16px; font-weight:bold; border:2px solid rgba(255,255,255,0.2); border-radius:30px; cursor:pointer; box-shadow:0 10px 20px rgba(0,0,0,0.3); transition:0.3s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"><i class="fa-solid fa-clipboard-check"></i> WMS Conf. Cega</button></a>
+    <a href="app_emissor_danfe.html" target="_blank" style="text-decoration:none;"><button style="background:var(--positivo); color:var(--branco); padding:10px 15px; font-family:'Montserrat'; font-size:16px; font-weight:bold; border:2px solid rgba(255,255,255,0.2); border-radius:30px; cursor:pointer; box-shadow:0 10px 20px rgba(0,0,0,0.3); transition:0.3s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"><i class="fa-solid fa-receipt"></i> Emissor DANFE</button></a>
+</div>
+
+<!-- Scripts Reveal.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.js"></script>
+<script>
+    Reveal.initialize({
+        hash: true,
+        slideNumber: 'c/t',
+        width: 1920,
+        height: 1080,
+        margin: 0.05,
+        transition: 'fade', /* transição fade entre slides mantém o ar tecnológico / moderno */
+        backgroundTransition: 'fade',
+        controlsTutorial: false,
+        disableLayout: false /* Permite adaptação ideal em monitores de grande porte */
+    });
+</script>
+</body>
+</html>

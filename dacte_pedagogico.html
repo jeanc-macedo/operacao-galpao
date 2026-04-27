@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DA-CTe — CT-00298/2026 — Operação Galpão</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
+  :root {
+    --azul:     #004587;
+    --azul-c:   #E8EFF8;
+    --laranja:  #F7941D;
+    --laran-c:  #FEF3E6;
+    --cinza-c:  #F2F2F2;
+    --cinza-b:  #CCCCCC;
+    --preto:    #1A1A1A;
+    --branco:   #FFFFFF;
+    --fonte:    'IBM Plex Sans', sans-serif;
+    --mono:     'IBM Plex Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--fonte);
+    background: #DDE4EE;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px;
+    color: var(--preto);
+  }
+
+  /* Botão imprimir */
+  .print-btn {
+    position: fixed;
+    top: 16px; right: 16px;
+    background: var(--laranja);
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    font-family: var(--fonte);
+    font-weight: 700;
+    font-size: 13px;
+    border-radius: 4px;
+    cursor: pointer;
+    z-index: 999;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    transition: background .15s;
+  }
+  .print-btn:hover { background: #d97e10; }
+
+  /* Folha A4 */
+  .dacte {
+    width: 210mm;
+    background: var(--branco);
+    box-shadow: 0 4px 32px rgba(0,0,0,0.18);
+    padding: 8mm 10mm;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  /* ── Utilitários de seção ── */
+  .bloco-header {
+    background: var(--azul);
+    color: var(--branco);
+    font-weight: 700;
+    font-size: 8px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    margin-top: 2px;
+  }
+  .bloco-header.laranja { background: var(--laranja); }
+
+  /* ── Tabelas genéricas ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8px;
+  }
+  td, th {
+    border: 0.4px solid var(--cinza-b);
+    padding: 3px 5px;
+    vertical-align: top;
+  }
+  .th-azul {
+    background: var(--azul);
+    color: var(--branco);
+    font-weight: 700;
+    font-size: 7.5px;
+    text-align: center;
+    padding: 4px 5px;
+    vertical-align: middle;
+  }
+  .th-laranja {
+    background: var(--laranja);
+    color: var(--branco);
+    font-weight: 700;
+    font-size: 7.5px;
+    text-align: center;
+    padding: 4px 5px;
+    vertical-align: middle;
+  }
+  .lbl {
+    font-size: 6px;
+    font-weight: 600;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    display: block;
+    margin-bottom: 1px;
+  }
+  .val { font-size: 8px; color: var(--preto); display: block; }
+  .val-b { font-size: 8px; font-weight: 700; color: var(--preto); display: block; }
+  .val-g { font-size: 9px; font-weight: 700; color: var(--azul); display: block; }
+  .bg-cinza { background: var(--cinza-c); }
+  .bg-azul-c { background: var(--azul-c); }
+  .bg-laran-c { background: var(--laran-c); }
+  .center { text-align: center; }
+  .right { text-align: right; }
+  tr:nth-child(even) td { background: var(--cinza-c); }
+  tr:nth-child(odd) td  { background: var(--branco); }
+  /* zera zebra p/ cabeçalhos */
+  tr.no-zebra td { background: inherit !important; }
+
+  /* ── TOPO ── */
+  .topo {
+    background: var(--azul);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-bottom: 3px solid var(--laranja);
+  }
+  .topo-sigla {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--branco);
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+  .topo-sigla span { color: var(--laranja); }
+  .topo-titulo {
+    text-align: center;
+    color: var(--branco);
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    line-height: 1.5;
+  }
+  .topo-numero {
+    text-align: right;
+    color: var(--laranja);
+    font-weight: 700;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  .topo-numero small {
+    display: block;
+    font-size: 8px;
+    color: rgba(255,255,255,0.7);
+    font-weight: 400;
+  }
+
+  /* ── ALERTA HOMOLOGAÇÃO ── */
+  .alerta-hom {
+    background: var(--laran-c);
+    border: 1px solid var(--laranja);
+    color: var(--azul);
+    font-size: 7px;
+    font-weight: 700;
+    text-align: center;
+    padding: 4px 8px;
+    letter-spacing: 0.3px;
+  }
+
+  /* ── CHAVE ── */
+  .chave-box {
+    border: 1px solid var(--azul);
+    text-align: center;
+    padding: 5px 8px;
+    font-family: var(--mono);
+    font-size: 8.5px;
+    font-weight: 600;
+    color: var(--azul);
+    letter-spacing: 1px;
+    word-break: break-all;
+  }
+
+  /* ── GRID 2 cols para remetente/destinatário ── */
+  .grid2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 0.4px solid var(--cinza-b);
+  }
+  .grid2-header {
+    font-size: 7.5px;
+    font-weight: 700;
+    color: var(--branco);
+    text-align: center;
+    padding: 4px 6px;
+  }
+  .grid2-header.azul { background: var(--azul); }
+  .grid2-header.laranja { background: var(--laranja); }
+  .grid2-body {
+    padding: 0;
+    border-top: 0.4px solid var(--cinza-b);
+  }
+  .grid2-body table { border: none; }
+  .grid2-body td { border-color: var(--cinza-b); }
+  .grid2-body tr:nth-child(even) td { background: var(--cinza-c); }
+  .grid2-body tr:nth-child(odd)  td { background: var(--branco); }
+  .grid2-divider { border-left: 1px solid var(--cinza-b); }
+
+  /* ── FRETE: 2 painéis lado a lado ── */
+  .frete-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    align-items: start;
+  }
+
+  /* ── ASSINATURAS ── */
+  .ass-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .ass-cell {
+    border: 0.4px solid var(--cinza-b);
+    padding: 4px 6px;
+  }
+  .ass-linha {
+    margin-top: 18px;
+    border-top: 0.8px solid var(--preto);
+    font-size: 6.5px;
+    color: #555;
+    padding-top: 2px;
+  }
+
+  /* ── RODAPÉ ── */
+  .rodape {
+    border-top: 2px solid var(--azul);
+    text-align: center;
+    font-size: 6.5px;
+    color: #666;
+    padding-top: 5px;
+    margin-top: 2px;
+  }
+
+  /* ── DIVERGÊNCIA ── */
+  .diverg {
+    background: var(--laran-c);
+    border: 1px solid var(--laranja);
+    color: #8a4500;
+    font-size: 7px;
+    font-weight: 700;
+    text-align: center;
+    padding: 4px 8px;
+  }
+
+  @media print {
+    body { background: none; padding: 0; }
+    .print-btn { display: none; }
+    .dacte { box-shadow: none; width: 100%; padding: 6mm 8mm; }
+    @page { size: A4; margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">⎙ Imprimir / Salvar PDF</button>
+
+<div class="dacte">
+
+  <!-- ── TOPO ── -->
+  <div class="topo">
+    <div class="topo-sigla">DA<span>-</span>CTe</div>
+    <div class="topo-titulo">
+      DOCUMENTO AUXILIAR DO<br>
+      CONHECIMENTO DE TRANSPORTE ELETRÔNICO<br>
+      <span style="font-size:7px;font-weight:400;opacity:.8;">Modal Rodoviário — Modelo 57</span>
+    </div>
+    <div class="topo-numero">
+      CT-00298/2026
+      <small>Série 001</small>
+      <small style="color:#F7941D;font-size:9px;font-weight:700;">HOMOLOGAÇÃO</small>
+    </div>
+  </div>
+
+  <!-- ── ALERTA ── -->
+  <div class="alerta-hom">
+    ⚠&nbsp;&nbsp;DOCUMENTO DE HOMOLOGAÇÃO — SEM VALOR FISCAL &nbsp;|&nbsp;
+    Emitido para fins pedagógicos — Operação Galpão — Senac Araçatuba 2026
+  </div>
+
+  <!-- ── CHAVE ── -->
+  <div class="bloco-header">Chave de Acesso do CT-e</div>
+  <div class="chave-box">
+    3526 0547 8120 3300 0155 5700 1000 2980 0112 3456 7890
+  </div>
+
+  <!-- ── IDENTIFICAÇÃO ── -->
+  <div class="bloco-header">Identificação do CT-e</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="th-azul">NATUREZA DA OPERAÇÃO</th>
+        <th class="th-azul">CFOP</th>
+        <th class="th-azul">MODAL</th>
+        <th class="th-azul">TIPO DE SERVIÇO</th>
+        <th class="th-azul">UF INÍCIO</th>
+        <th class="th-azul">UF FIM</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="no-zebra">
+        <td><span class="val">Prestação de Serviço de Transporte</span></td>
+        <td class="center"><span class="val">5353</span></td>
+        <td class="center"><span class="val">Rodoviário</span></td>
+        <td class="center"><span class="val">Normal</span></td>
+        <td class="center"><span class="val">SP</span></td>
+        <td class="center"><span class="val">SP</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <table>
+    <thead>
+      <tr>
+        <th class="th-azul">DATA DE EMISSÃO</th>
+        <th class="th-azul">HORA DE EMISSÃO</th>
+        <th class="th-azul">DATA PREV. ENTREGA</th>
+        <th class="th-azul">AMBIENTE</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="no-zebra">
+        <td class="center"><span class="val">05/05/2026</span></td>
+        <td class="center"><span class="val">18:30:00</span></td>
+        <td class="center"><span class="val">05/05/2026 até 12h00</span></td>
+        <td class="center"><span class="val" style="color:#c0392b;font-weight:700;">2 — Homologação</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ── EMITENTE / TRANSPORTADORA ── -->
+  <div class="bloco-header">Emitente / Transportadora</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="th-azul" style="width:40%">RAZÃO SOCIAL</th>
+        <th class="th-azul" style="width:30%">CNPJ</th>
+        <th class="th-azul" style="width:30%">INSCRIÇÃO ESTADUAL</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="no-zebra">
+        <td><span class="val-b">Transportadora Oeste Paulista Ltda.</span></td>
+        <td class="center"><span class="val">47.812.033/0001-55</span></td>
+        <td class="center"><span class="val">412.875.331.009</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <table>
+    <thead>
+      <tr>
+        <th class="th-azul" style="width:40%">ENDEREÇO</th>
+        <th class="th-azul" style="width:30%">MUNICÍPIO / UF</th>
+        <th class="th-azul" style="width:15%">CEP</th>
+        <th class="th-azul" style="width:15%">FONE</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="no-zebra">
+        <td><span class="val">Av. Brasil, 2400 — Centro</span></td>
+        <td class="center"><span class="val">Araçatuba / SP</span></td>
+        <td class="center"><span class="val">16010-040</span></td>
+        <td class="center"><span class="val">(18) 3322-1100</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ── REMETENTE / DESTINATÁRIO ── -->
+  <div class="bloco-header">Remetente → Destinatário</div>
+  <div class="grid2">
+    <div>
+      <div class="grid2-header azul">REMETENTE</div>
+      <div class="grid2-body">
+        <table>
+          <tbody>
+            <tr><td class="bg-cinza" style="width:45%"><span class="lbl">Razão Social</span></td><td colspan="1"><span class="val-b">Sul Alimentos Ltda.</span></td></tr>
+            <tr><td class="bg-cinza"><span class="lbl">CNPJ</span></td><td><span class="val">13.749.243/0001-79</span></td></tr>
+            <tr><td class="bg-cinza"><span class="lbl">Insc. Estadual</span></td><td><span class="val">153.200.724.628</span></td></tr>
+            <tr><td class="bg-cinza"><span class="lbl">Endereço</span></td><td><span class="val">Rua Braço do Sul, 873 — Vila Progredior</span></td></tr>
+            <tr><td class="bg-cinza"><span class="lbl">Município / UF</span></td><td><span class="val">São Paulo / SP</span></td></tr>
+            <tr><td class="bg-cinza"><span class="lbl">CEP</span></td><td><span class="val">05617-090</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="grid2-divider">
+      <div class="grid2-header laranja">DESTINATÁRIO</div>
+      <div class="grid2-body">
+        <table>
+          <tbody>
+            <tr><td class="bg-cinza" style="width:45%"><span class="lbl">Razão Social</span></td><td><span class="val-b">Distribuidora Noroeste Ltda.</span></td></tr>
+            <tr><td class="bg-cinza"><span class="lbl">CNPJ</span></td><td><span class="val">59.233.742/0001-00</span></td></tr>
+            <tr><td class="bg-cinza"><span class="lbl">Insc. Estadual</span></td><td><span class="val">599.742.597.376</span></td></tr>
+            <tr><td class="bg-cinza"><span class="lbl">Endereço</span></td><td><span class="val">Rua Andrelino José Pedroso, 834 — Jardim das Magnólias</span></td></tr>
+            <tr><td class="bg-cinza"><span class="lbl">Município / UF</span></td><td><span class="val">Sorocaba / SP</span></td></tr>
+            <tr><td class="bg-cinza"><span class="lbl">CEP / Fone</span></td><td><span class="val">18044-580  |  (18) 3960-2230</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TOMADOR ── -->
+  <table>
+    <tbody>
+      <tr class="no-zebra">
+        <td class="bg-cinza" style="width:30%"><span class="lbl">Tomador do Serviço (responsável pelo frete)</span></td>
+        <td><span class="val">Remetente — Sul Alimentos Ltda. (CNPJ 13.749.243/0001-79)</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ── VEÍCULO / MOTORISTA ── -->
+  <div class="bloco-header">Informações do Veículo e Motorista</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="th-azul">PLACA</th>
+        <th class="th-azul">UF</th>
+        <th class="th-azul">RNTC</th>
+        <th class="th-azul" style="width:35%">MOTORISTA</th>
+        <th class="th-azul">LACRE Nº</th>
+        <th class="th-azul">SAÍDA</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="no-zebra">
+        <td class="center"><span class="val-b">BCD-4E72</span></td>
+        <td class="center"><span class="val">SP</span></td>
+        <td class="center"><span class="val">04721983</span></td>
+        <td><span class="val">NOME DO MOTORISTA — G1</span></td>
+        <td class="center"><span class="val">OPG-2026-001</span></td>
+        <td class="center"><span class="val">04/05/2026 22h30</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ── VOLUMES / CARGA ── -->
+  <div class="bloco-header">Informações da Carga</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="th-azul">QTD. VOLUMES</th>
+        <th class="th-azul">ESPÉCIE</th>
+        <th class="th-azul">MARCA</th>
+        <th class="th-azul">Nº VOLUMES</th>
+        <th class="th-azul">PESO BRUTO</th>
+        <th class="th-azul">PESO LÍQUIDO</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="no-zebra">
+        <td class="center"><span class="val">66</span></td>
+        <td class="center"><span class="val">FARDOS</span></td>
+        <td class="center"><span class="val">ROSALITO</span></td>
+        <td class="center"><span class="val">66</span></td>
+        <td class="center"><span class="val-b">726,000 kg</span></td>
+        <td class="center"><span class="val">660,000 kg</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ── PRODUTOS TRANSPORTADOS ── -->
+  <div class="bloco-header">Relação de Produtos Transportados</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="th-azul" style="width:8%">CÓD.</th>
+        <th class="th-azul" style="width:42%">DESCRIÇÃO DO PRODUTO</th>
+        <th class="th-azul" style="width:7%">UNID.</th>
+        <th class="th-azul" style="width:8%">QUANT.</th>
+        <th class="th-azul" style="width:17%">VLR. UNIT. (R$)</th>
+        <th class="th-azul" style="width:18%">VLR. TOTAL (R$)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="center">CER-001</td>
+        <td>Arroz Rosalito Premium FD 30×1 kg</td>
+        <td class="center">FD</td>
+        <td class="center">20</td>
+        <td class="right">R$ 42,00</td>
+        <td class="right"><strong>R$ 840,00</strong></td>
+      </tr>
+      <tr>
+        <td class="center" style="color:#c0392b;font-weight:700;">CER-002</td>
+        <td style="color:#c0392b;font-weight:700;">Arroz Rosalito Integral FD 10×1 kg <em style="font-size:6.5px;font-weight:400;">(divergência)</em></td>
+        <td class="center">FD</td>
+        <td class="center" style="color:#c0392b;font-weight:700;">19</td>
+        <td class="right">R$ 28,50</td>
+        <td class="right"><strong>R$ 541,50</strong></td>
+      </tr>
+      <tr>
+        <td class="center">CER-003</td>
+        <td>Farinha Mandioca Torrada Temperada Bacon FD 20×500 g</td>
+        <td class="center">FD</td>
+        <td class="center">10</td>
+        <td class="right">R$ 31,00</td>
+        <td class="right"><strong>R$ 310,00</strong></td>
+      </tr>
+      <tr>
+        <td class="center">CER-004</td>
+        <td>Farinha Milho Torrada Temperada Cebola e Alho FD 20×500 g</td>
+        <td class="center">FD</td>
+        <td class="center">12</td>
+        <td class="right">R$ 29,50</td>
+        <td class="right"><strong>R$ 354,00</strong></td>
+      </tr>
+      <tr>
+        <td class="center">CER-005</td>
+        <td>Feijão Rosalito Preto FD 30×1 kg</td>
+        <td class="center">FD</td>
+        <td class="center">6</td>
+        <td class="right">R$ 44,00</td>
+        <td class="right"><strong>R$ 264,00</strong></td>
+      </tr>
+      <tr class="no-zebra" style="background:var(--azul-c)!important;">
+        <td colspan="3" class="right" style="font-weight:700;font-size:8px;">TOTAL</td>
+        <td class="center" style="font-weight:700;">67 FD</td>
+        <td></td>
+        <td class="right" style="font-weight:700;color:var(--azul);">R$ 2.309,50</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ── DIVERGÊNCIA ── -->
+  <div class="diverg">
+    ⚠ DIVERGÊNCIA CT-e × NF × OC — CER-002 (Arroz Integral):
+    OC autoriza 18 FD &nbsp;|&nbsp; CT-e registra 19 FD &nbsp;|&nbsp; NF fatura 20 FD
+  </div>
+
+  <!-- ── VALORES DO FRETE ── -->
+  <div class="bloco-header">Valores do Frete e Tributos</div>
+  <div class="frete-grid">
+
+    <!-- Componentes -->
+    <table>
+      <thead>
+        <tr>
+          <th class="th-azul" style="width:65%">COMPONENTE DO FRETE</th>
+          <th class="th-azul" style="width:35%">VALOR</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Frete-Peso</td><td class="right">R$ 650,00</td></tr>
+        <tr><td>Pedágio</td><td class="right">R$ 120,00</td></tr>
+        <tr><td>Seguro de Carga</td><td class="right">R$ 80,00</td></tr>
+        <tr class="no-zebra" style="background:var(--azul-c)!important;">
+          <td style="font-weight:700;">TOTAL DA PRESTAÇÃO</td>
+          <td class="right" style="font-weight:700;color:var(--azul);">R$ 850,00</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Totais e ICMS -->
+    <table>
+      <tbody>
+        <tr class="no-zebra bg-azul-c">
+          <td style="width:55%"><span class="lbl">Valor Total da Prestação</span><span class="val-g">R$ 850,00</span></td>
+          <td><span class="lbl">Valor a Receber</span><span class="val-g">R$ 850,00</span></td>
+        </tr>
+        <tr class="no-zebra bg-cinza">
+          <td><span class="lbl">Valor da Carga (NF)</span><span class="val-b">R$ 2.281,00</span></td>
+          <td><span class="lbl">Forma de Pgto.</span><span class="val">Boleto — 30 dias</span></td>
+        </tr>
+        <tr class="no-zebra">
+          <td><span class="lbl">CST ICMS</span><span class="val">00</span></td>
+          <td><span class="lbl">Base de Cálculo ICMS</span><span class="val">R$ 850,00</span></td>
+        </tr>
+        <tr class="no-zebra bg-cinza">
+          <td><span class="lbl">Alíquota ICMS</span><span class="val">12,00%</span></td>
+          <td><span class="lbl">Valor ICMS</span><span class="val-b">R$ 102,00</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+  <!-- ── DOCUMENTOS ORIGINAIS ── -->
+  <div class="bloco-header">Documentos Originais Vinculados</div>
+  <table>
+    <thead>
+      <tr>
+        <th class="th-azul" style="width:50%">CHAVE DA NF-e VINCULADA</th>
+        <th class="th-azul" style="width:14%">Nº NF-e</th>
+        <th class="th-azul" style="width:9%">SÉRIE</th>
+        <th class="th-azul" style="width:13%">DATA EMISSÃO</th>
+        <th class="th-azul" style="width:14%">VALOR NF-e</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="no-zebra">
+        <td><span style="font-family:var(--mono);font-size:7px;color:var(--azul);">3526 0513 7492 4300 0179 5500 1000 0012 4712 3456 7890</span></td>
+        <td class="center"><span class="val">003.847</span></td>
+        <td class="center"><span class="val">001</span></td>
+        <td class="center"><span class="val">05/05/2026</span></td>
+        <td class="right"><span class="val-b">R$ 2.281,00</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ── OC REFERÊNCIA ── -->
+  <table>
+    <tbody>
+      <tr class="no-zebra">
+        <td class="bg-cinza" style="width:22%"><span class="lbl">Ordem de Compra Referência</span><span class="val">OC-0047/2026</span></td>
+        <td><span class="lbl">Observações / Informações Complementares</span>
+          <span class="val">OC de Referência: OC-0047/2026 &nbsp;|&nbsp; Condições: 30 dias — boleto bancário &nbsp;|&nbsp;
+          CT-e nº 000.016.891 &nbsp;|&nbsp; Documento pedagógico sem valor fiscal — Operação Galpão &nbsp;|&nbsp; Senac Araçatuba 2026</span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ── ASSINATURAS ── -->
+  <div class="bloco-header laranja">Conferência e Assinaturas</div>
+  <div class="ass-grid">
+    <div class="ass-cell bg-laran-c">
+      <span class="lbl">Assinatura do Motorista</span>
+      <div class="ass-linha">Nome legível: ___________________________</div>
+    </div>
+    <div class="ass-cell bg-laran-c" style="border-left:none;border-right:none;">
+      <span class="lbl">Assinatura do Recebedor / Carimbo</span>
+      <div class="ass-linha">Nome legível: ___________________________</div>
+    </div>
+    <div class="ass-cell bg-laran-c">
+      <span class="lbl">Horário de Entrega</span>
+      <span class="val" style="margin-top:4px;display:block;">________ h ________ min</span>
+      <div class="ass-linha" style="margin-top:8px;">Data: ______ / ______ / ____________</div>
+    </div>
+  </div>
+
+  <!-- ── RODAPÉ ── -->
+  <div class="rodape">
+    Grupo 01 — Operação Galpão &nbsp;|&nbsp; Técnico em Logística &nbsp;|&nbsp;
+    Senac Araçatuba 2026 &nbsp;|&nbsp; Documento pedagógico fictício — sem valor fiscal
+  </div>
+
+</div><!-- .dacte -->
+</body>
+</html>

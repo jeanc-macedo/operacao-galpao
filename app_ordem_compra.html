@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERP Learning - Módulo Ordem de Compra</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+  
+  :root {
+    --azul: #004587;
+    --laranja: #F7941D;
+    --cinza-claro: #F2F2F2;
+    --borda: #E0E0E0;
+    --texto: #1A1A1A;
+    --branco: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Montserrat', sans-serif; background: var(--cinza-claro); color: var(--texto); }
+
+  /* ── INTERFACE DO SISTEMA (TELA) ───────────────────── */
+  .system-view { padding: 40px 20px; max-width: 1000px; margin: 0 auto; display: block; }
+  .system-header { background: var(--azul); color: var(--branco); padding: 25px 30px; border-radius: 12px 12px 0 0; display: flex; justify-content: space-between; align-items: center; }
+  .system-header h1 { font-size: 24px; }
+  .system-header .badge { background: var(--laranja); padding: 5px 15px; border-radius: 20px; font-size: 14px; font-weight: 600; }
+
+  .form-container { background: var(--branco); padding: 30px; border-radius: 0 0 12px 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+  .form-section { margin-bottom: 30px; }
+  .form-section h3 { font-size: 18px; color: var(--azul); border-bottom: 2px solid var(--cinza-claro); padding-bottom: 10px; margin-bottom: 20px; }
+  
+  .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+  .form-group { display: flex; flex-direction: column; }
+  .form-group label { font-size: 13px; font-weight: 600; color: #555; margin-bottom: 5px; }
+  .form-group input, .form-group select { padding: 10px 15px; border: 1px solid var(--borda); border-radius: 6px; font-family: 'Montserrat', sans-serif; font-size: 14px; transition: border 0.3s; }
+  .form-group input:focus, .form-group select:focus { border-color: var(--laranja); outline: none; }
+  
+  /* Tabela de Produtos Input */
+  table.input-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  table.input-table th { background: var(--cinza-claro); padding: 10px; font-size: 12px; text-align: left; color: var(--texto); }
+  table.input-table td { padding: 5px; }
+  table.input-table input { width: 100%; padding: 8px; border: 1px solid var(--borda); border-radius: 4px; font-size: 13px; }
+  .btn-icon { background: #feebeb; color: #A32D2D; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+  .btn-add { background: #e5f5f0; color: #0F6E56; border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; margin-top: 10px; }
+  
+  .btn-gerar { background: var(--laranja); color: white; border: none; padding: 15px 30px; font-size: 16px; font-weight: 700; border-radius: 8px; cursor: pointer; width: 100%; margin-top: 20px; transition: 0.3s; }
+  .btn-gerar:hover { background: #e08316; }
+
+  /* ── DOCUMENTO PARA IMPRESSÃO ──────────────────────── */
+  .document-view { display: none; background: white; width: 210mm; min-height: 297mm; margin: 0 auto; padding: 15mm; box-shadow: 0 0 10px rgba(0,0,0,0.1); position: relative; }
+  .doc-header { display: flex; justify-content: space-between; border-bottom: 3px solid var(--azul); padding-bottom: 20px; margin-bottom: 30px; }
+  .doc-header-left h1 { font-size: 28px; color: var(--azul); margin-bottom: 5px; }
+  .doc-header-right { text-align: right; }
+  .doc-header-right .oc-num { font-size: 24px; font-weight: 700; color: var(--laranja); }
+  
+  .doc-box { border: 1px solid var(--texto); border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+  .doc-box-title { background: var(--cinza-claro); padding: 8px 15px; font-size: 12px; font-weight: 700; border-bottom: 1px solid var(--texto); text-transform: uppercase; }
+  .doc-box-content { padding: 15px; display: grid; gap: 10px; font-size: 14px; }
+  
+  table.doc-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.doc-table th { background: var(--azul); color: white; padding: 8px; text-align: left; border: 1px solid var(--texto); }
+  table.doc-table td { padding: 8px; border: 1px solid var(--texto); }
+  table.doc-table tfoot td { font-weight: 700; background: var(--cinza-claro); }
+  
+  .doc-footer { margin-top: 50px; text-align: center; font-size: 11px; color: #666; }
+  .doc-assinaturas { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; margin-top: 80px; text-align: center; }
+  .doc-assinaturas div { border-top: 1px solid var(--texto); padding-top: 10px; font-size: 13px; font-weight: 600; }
+
+  @media print {
+    body { background: white; margin: 0; padding: 0; }
+    .system-view, .btn-print-ctrl { display: none !important; }
+    .document-view { display: block !important; box-shadow: none; width: 100%; padding: 0; }
+  }
+
+  .btn-print-ctrl { position: fixed; top: 20px; right: 20px; background: var(--azul); color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; z-index: 1000; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+</style>
+</head>
+<body>
+
+<!-- TELA DO SISTEMA -->
+<div class="system-view" id="systemView">
+  <div class="system-header">
+    <div>
+      <h1>Módulo de Manufatura e Compras</h1>
+      <p style="font-size: 12px; opacity: 0.8; margin-top: 5px;">Ambiente de Simulação Pedagógica • Operação Galpão</p>
+    </div>
+    <div class="badge">Ordem de Compra</div>
+  </div>
+
+  <div class="form-container">
+    <div class="form-section">
+      <h3>Dados Principais da Ordem</h3>
+      <div class="grid-form">
+        <div class="form-group">
+          <label>Número da OC</label>
+          <input type="text" id="in_oc_num" value="OC-0047/2026">
+        </div>
+        <div class="form-group">
+          <label>Data de Emissão</label>
+          <input type="date" id="in_data_emissao" value="2026-04-20">
+        </div>
+        <div class="form-group">
+          <label>Entrega Prevista</label>
+          <input type="date" id="in_data_entrega" value="2026-05-05">
+        </div>
+        <div class="form-group">
+          <label>Condição de Pagamento</label>
+          <select id="in_cod_pagto">
+            <option>30 dias - Boleto Bancário</option>
+            <option>À Vista - PIX</option>
+            <option>15/30/45 dias</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Dados do Comprador (Sua Empresa)</h3>
+      <div class="grid-form">
+        <div class="form-group">
+          <label>Nome / Razão Social</label>
+          <input type="text" id="in_comp_nome" value="Distribuidora Noroeste Ltda.">
+        </div>
+        <div class="form-group">
+          <label>CNPJ</label>
+          <input type="text" id="in_comp_cnpj" value="59.233.742/0001-00">
+        </div>
+        <div class="form-group">
+          <label>Comprador Responsável</label>
+          <input type="text" id="in_comp_resp" value="Equipe Logística - Operação Galpão">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Dados do Fornecedor</h3>
+      <div class="grid-form">
+        <div class="form-group">
+          <label>Fornecedor Cadastrado</label>
+          <input type="text" id="in_forn_nome" value="Sul Alimentos Ltda.">
+        </div>
+        <div class="form-group">
+          <label>CNPJ</label>
+          <input type="text" id="in_forn_cnpj" value="13.749.243/0001-79">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Itens do Pedido</h3>
+      <table class="input-table" id="itemsTable">
+        <thead>
+          <tr>
+            <th style="width: 10%">Cód</th>
+            <th style="width: 45%">Descrição do Produto</th>
+            <th style="width: 10%">UN</th>
+            <th style="width: 10%">Qtd</th>
+            <th style="width: 15%">R$ Unit.</th>
+            <th style="width: 10%">Ação</th>
+          </tr>
+        </thead>
+        <tbody id="itemsBody">
+          <!-- Linha Inicial -->
+          <tr>
+            <td><input type="text" class="i_cod" value="PROT-01"></td>
+            <td><input type="text" class="i_desc" value="Arroz Rosalito Premium"></td>
+            <td><input type="text" class="i_un" value="FD"></td>
+            <td><input type="number" class="i_qtd" value="20" onchange="calcTotal()"></td>
+            <td><input type="number" step="0.01" class="i_vlr" value="42.00" onchange="calcTotal()"></td>
+            <td><button class="btn-icon" onclick="removeRow(this)">X</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="btn-add" onclick="addRow()">+ Adicionar Linha</button>
+    </div>
+
+    <button class="btn-gerar" onclick="gerarDocumento()">PROCESSAR E GERAR ORDEM DE COMPRA</button>
+  </div>
+</div>
+
+<!-- CONTROLE DE IMPRESSÃO (Oculto inicialmente) -->
+<button class="btn-print-ctrl" id="btnPrint" style="display:none;" onclick="window.print()"><i class="fa-solid fa-print"></i> Imprimir Documento</button>
+<button class="btn-print-ctrl" id="btnBack" style="display:none; right: 220px; background:#444;" onclick="voltarSistema()"><i class="fa-solid fa-arrow-left"></i> Voltar ao Sistema</button>
+
+<!-- VIEW DO DOCUMENTO (Oculto inicialmente) -->
+<div class="document-view" id="documentView">
+  
+  <div class="doc-header">
+    <div class="doc-header-left">
+      <h1>ORDEM DE COMPRA</h1>
+      <p id="out_comp_nome_h">Distribuidora Noroeste Ltda.</p>
+    </div>
+    <div class="doc-header-right">
+      <div style="font-size: 14px; text-transform: uppercase; color: #666;">Número da OC</div>
+      <div class="oc-num" id="out_oc_num">OC-0047/2026</div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+    <!-- Box Fornecedor -->
+    <div class="doc-box">
+      <div class="doc-box-title">DADOS DO FORNECEDOR</div>
+      <div class="doc-box-content">
+        <div><strong>Razão Social:</strong> <span id="out_forn_nome"></span></div>
+        <div><strong>CNPJ:</strong> <span id="out_forn_cnpj"></span></div>
+      </div>
+    </div>
+    
+    <!-- Box Comprador -->
+    <div class="doc-box">
+      <div class="doc-box-title">DADOS DO FATURAMENTO (COMPRADOR)</div>
+      <div class="doc-box-content">
+        <div><strong>Empresa:</strong> <span id="out_comp_nome"></span></div>
+        <div><strong>CNPJ:</strong> <span id="out_comp_cnpj"></span></div>
+        <div><strong>Comprador:</strong> <span id="out_comp_resp"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="doc-box">
+    <div class="doc-box-title">CONDIÇÕES COMERCIAIS</div>
+    <div class="doc-box-content" style="grid-template-columns: 1fr 1fr 1fr;">
+      <div><strong>Data de Emissão:</strong> <span id="out_data_emissao"></span></div>
+      <div><strong>Entrega Prevista:</strong> <span id="out_data_entrega"></span></div>
+      <div><strong>Pagamento:</strong> <span id="out_cod_pagto"></span></div>
+    </div>
+  </div>
+
+  <div class="doc-box">
+    <div class="doc-box-title">ITENS DA COMPRA</div>
+    <table class="doc-table">
+      <thead>
+        <tr>
+          <th style="width: 5%">Item</th>
+          <th style="width: 15%">Código</th>
+          <th style="width: 45%">Descrição</th>
+          <th style="width: 5%">UN</th>
+          <th style="width: 10%; text-align:right;">Qtd</th>
+          <th style="width: 10%; text-align:right;">Vlr Unit. (R$)</th>
+          <th style="width: 10%; text-align:right;">Total (R$)</th>
+        </tr>
+      </thead>
+      <tbody id="out_table_body">
+        <!-- Renderizado via JS -->
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4" style="text-align: right;"><strong>TOTAL GERAL DO PEDIDO</strong></td>
+          <td id="out_total_qtd" style="text-align:right;">0</td>
+          <td></td>
+          <td id="out_total_vlr" style="text-align:right; font-size: 14px; color: var(--azul);">R$ 0,00</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="doc-assinaturas">
+    <div>Assinatura do Comprador / Representante Legal</div>
+    <div>De Acordo do Fornecedor</div>
+  </div>
+  
+  <div class="doc-footer">
+    DOCUMENTO PEDAGÓGICO — SEM VALOR COMERCIAL — SIMULADOR OPERAÇÃO GALPÃO — SENAC 2026
+  </div>
+
+</div>
+
+<script>
+function addRow() {
+  const tbody = document.getElementById('itemsBody');
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" class="i_cod" placeholder="Código"></td>
+    <td><input type="text" class="i_desc" placeholder="Descrição"></td>
+    <td><input type="text" class="i_un" value="FD"></td>
+    <td><input type="number" class="i_qtd" value="1" onchange="calcTotal()"></td>
+    <td><input type="number" step="0.01" class="i_vlr" value="0.00" onchange="calcTotal()"></td>
+    <td><button class="btn-icon" onclick="removeRow(this)">X</button></td>
+  `;
+  tbody.appendChild(tr);
+}
+
+function removeRow(btn) {
+  const row = btn.parentNode.parentNode;
+  row.parentNode.removeChild(row);
+  calcTotal();
+}
+
+function calcTotal() {
+  // Opcional: Atualizar valores na tela do formulário simultaneamente
+}
+
+function formatoMoeda(valor) {
+  return parseFloat(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+function formatData(dataISO) {
+  if(!dataISO) return "";
+  const partes = dataISO.split('-');
+  if(partes.length !== 3) return dataISO;
+  return `${partes[2]}/${partes[1]}/${partes[0]}`;
+}
+
+function gerarDocumento() {
+  // Mapear cabeçalho
+  document.getElementById('out_oc_num').innerText = document.getElementById('in_oc_num').value;
+  document.getElementById('out_comp_nome_h').innerText = document.getElementById('in_comp_nome').value;
+  
+  document.getElementById('out_forn_nome').innerText = document.getElementById('in_forn_nome').value;
+  document.getElementById('out_forn_cnpj').innerText = document.getElementById('in_forn_cnpj').value;
+  
+  document.getElementById('out_comp_nome').innerText = document.getElementById('in_comp_nome').value;
+  document.getElementById('out_comp_cnpj').innerText = document.getElementById('in_comp_cnpj').value;
+  document.getElementById('out_comp_resp').innerText = document.getElementById('in_comp_resp').value;
+  
+  document.getElementById('out_data_emissao').innerText = formatData(document.getElementById('in_data_emissao').value);
+  document.getElementById('out_data_entrega').innerText = formatData(document.getElementById('in_data_entrega').value);
+  document.getElementById('out_cod_pagto').innerText = document.getElementById('in_cod_pagto').value;
+
+  // Processar tabela de itens
+  const rows = document.querySelectorAll('#itemsBody tr');
+  const outBody = document.getElementById('out_table_body');
+  outBody.innerHTML = '';
+  
+  let somaQtd = 0;
+  let somaVlrFinal = 0;
+
+  rows.forEach((row, index) => {
+    const cod = row.querySelector('.i_cod').value;
+    const desc = row.querySelector('.i_desc').value;
+    const un = row.querySelector('.i_un').value;
+    const qtd = parseFloat(row.querySelector('.i_qtd').value) || 0;
+    const vlr = parseFloat(row.querySelector('.i_vlr').value) || 0;
+    
+    if(desc.trim() !== '') {
+      const totalLinha = qtd * vlr;
+      somaQtd += qtd;
+      somaVlrFinal += totalLinha;
+
+      const nTr = document.createElement('tr');
+      nTr.innerHTML = `
+        <td style="text-align:center;">${(index+1).toString().padStart(2, '0')}</td>
+        <td>${cod}</td>
+        <td>${desc}</td>
+        <td style="text-align:center;">${un}</td>
+        <td style="text-align:right;">${qtd}</td>
+        <td style="text-align:right;">${vlr.toLocaleString('pt-BR', {minimumFractionDigits:2})}</td>
+        <td style="text-align:right;">${totalLinha.toLocaleString('pt-BR', {minimumFractionDigits:2})}</td>
+      `;
+      outBody.appendChild(nTr);
+    }
+  });
+
+  document.getElementById('out_total_qtd').innerText = somaQtd;
+  document.getElementById('out_total_vlr').innerText = formatoMoeda(somaVlrFinal);
+
+  // Trocar visualização
+  document.getElementById('systemView').style.display = 'none';
+  document.getElementById('documentView').style.display = 'block';
+  document.getElementById('btnPrint').style.display = 'block';
+  document.getElementById('btnBack').style.display = 'block';
+}
+
+function voltarSistema() {
+  document.getElementById('systemView').style.display = 'block';
+  document.getElementById('documentView').style.display = 'none';
+  document.getElementById('btnPrint').style.display = 'none';
+  document.getElementById('btnBack').style.display = 'none';
+}
+
+// Inicializa a primeira linha
+window.onload = function() {
+    // Adicionar as demais linhas do pedido default da atividade para conforto
+    let produtosPre = [
+        { c: "PROT-02", d: "Arroz Rosalito Integral", v: 28.50, q: 15 },
+        { c: "PROT-03", d: "Farinha Mand. Bacon", v: 31.00, q: 10 },
+        { c: "PROT-04", d: "Farinha Milho Ceb/Alho", v: 29.50, q: 12 },
+        { c: "PROT-05", d: "Feijão Rosalito Preto", v: 44.00, q: 8 }
+    ];
+    produtosPre.forEach(p => {
+        addRow();
+        let currRow = document.querySelector('#itemsBody').lastElementChild;
+        currRow.querySelector('.i_cod').value = p.c;
+        currRow.querySelector('.i_desc').value = p.d;
+        currRow.querySelector('.i_vlr').value = p.v;
+        currRow.querySelector('.i_qtd').value = p.q;
+    });
+}
+</script>
+</body>
+</html>

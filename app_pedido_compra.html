@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERP Learning - Módulo Pedido de Compra</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+  
+  :root {
+    --primaria: #0F6E56; /* Verde Senac */
+    --secundaria: #F7941D;
+    --cinza-claro: #F2F2F2;
+    --borda: #E0E0E0;
+    --texto: #1A1A1A;
+    --branco: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Montserrat', sans-serif; background: #e0f2ed; color: var(--texto); }
+
+  /* ── INTERFACE DO SISTEMA ───────────────────── */
+  .system-view { padding: 40px 20px; max-width: 1000px; margin: 0 auto; display: block; }
+  .system-header { background: var(--primaria); color: var(--branco); padding: 25px 30px; border-radius: 12px 12px 0 0; display: flex; justify-content: space-between; align-items: center; }
+  .system-header h1 { font-size: 24px; }
+  .system-header .badge { background: #FFFFFF; color: var(--primaria); padding: 5px 15px; border-radius: 20px; font-size: 14px; font-weight: 700; }
+
+  .form-container { background: var(--branco); padding: 30px; border-radius: 0 0 12px 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+  .form-section { margin-bottom: 30px; }
+  .form-section h3 { font-size: 18px; color: var(--primaria); border-bottom: 2px solid var(--cinza-claro); padding-bottom: 10px; margin-bottom: 20px; }
+  
+  .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+  .form-group { display: flex; flex-direction: column; }
+  .form-group label { font-size: 13px; font-weight: 600; color: #555; margin-bottom: 5px; }
+  .form-group input, .form-group select { padding: 10px 15px; border: 1px solid var(--borda); border-radius: 6px; font-family: 'Montserrat', sans-serif; font-size: 14px; transition: border 0.3s; }
+  .form-group input:focus, .form-group select:focus { border-color: var(--primaria); outline: none; }
+  
+  table.input-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  table.input-table th { background: var(--cinza-claro); padding: 10px; font-size: 12px; text-align: left; }
+  table.input-table td { padding: 5px; }
+  table.input-table input { width: 100%; padding: 8px; border: 1px solid var(--borda); border-radius: 4px; font-size: 13px; }
+  .btn-icon { background: #feebeb; color: #A32D2D; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+  .btn-add { background: #e5f5f0; color: var(--primaria); border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; margin-top: 10px; }
+  
+  .btn-gerar { background: var(--primaria); color: white; border: none; padding: 15px 30px; font-size: 16px; font-weight: 700; border-radius: 8px; cursor: pointer; width: 100%; margin-top: 20px; transition: 0.3s; }
+  .btn-gerar:hover { background: #0c5744; }
+
+  /* ── DOCUMENTO IMPRESSO ──────────────────────── */
+  .document-view { display: none; background: white; width: 210mm; min-height: 297mm; margin: 0 auto; padding: 15mm; box-shadow: 0 0 10px rgba(0,0,0,0.1); position: relative; }
+  .doc-header { display: flex; justify-content: space-between; border-bottom: 3px solid var(--primaria); padding-bottom: 20px; margin-bottom: 30px; }
+  .doc-header-left h1 { font-size: 28px; color: var(--primaria); margin-bottom: 5px; }
+  .doc-header-right { text-align: right; }
+  .doc-header-right .oc-num { font-size: 24px; font-weight: 700; color: #333; }
+  
+  .doc-box { border: 1px solid var(--texto); border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+  .doc-box-title { background: var(--cinza-claro); padding: 8px 15px; font-size: 12px; font-weight: 700; border-bottom: 1px solid var(--texto); text-transform: uppercase; }
+  .doc-box-content { padding: 15px; display: grid; gap: 10px; font-size: 14px; }
+  
+  table.doc-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.doc-table th { background: var(--primaria); color: white; padding: 8px; text-align: left; border: 1px solid var(--texto); }
+  table.doc-table td { padding: 8px; border: 1px solid var(--texto); }
+  table.doc-table tfoot td { font-weight: 700; background: var(--cinza-claro); }
+  
+  .doc-assinaturas { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; margin-top: 80px; text-align: center; }
+  .doc-assinaturas div { border-top: 1px solid var(--texto); padding-top: 10px; font-size: 13px; font-weight: 600; }
+  .doc-footer { margin-top: 50px; text-align: center; font-size: 11px; color: #666; }
+
+  @media print {
+    body { background: white; margin: 0; padding: 0; }
+    .system-view, .btn-print-ctrl { display: none !important; }
+    .document-view { display: block !important; box-shadow: none; width: 100%; padding: 0; }
+  }
+  .btn-print-ctrl { position: fixed; top: 20px; right: 20px; background: var(--primaria); color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; z-index: 1000; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+</style>
+</head>
+<body>
+
+<div class="system-view" id="systemView">
+  <div class="system-header">
+    <div>
+      <h1>Módulo de Vendas e Pedidos Internos</h1>
+      <p style="font-size: 12px; opacity: 0.9; margin-top: 5px;">Ambiente de Simulação Pedagógica • Operação Galpão</p>
+    </div>
+    <div class="badge">Pedido de Compra</div>
+  </div>
+
+  <div class="form-container">
+    <div class="form-section">
+      <h3>Identificação do Pedido</h3>
+      <div class="grid-form">
+        <div class="form-group">
+          <label>Número do Pedido</label>
+          <input type="text" id="in_num" value="PED-2026/089">
+        </div>
+        <div class="form-group">
+          <label>Data de Solicitação</label>
+          <input type="date" id="in_data">
+        </div>
+        <div class="form-group">
+          <label>Setor / Requisitante</label>
+          <input type="text" id="in_setor" value="Reposição de Estoque A">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Fornecedor / Origem</h3>
+      <div class="grid-form">
+        <div class="form-group">
+          <label>Fornecedor</label>
+          <input type="text" id="in_forn_nome" value="Sul Alimentos Ltda.">
+        </div>
+        <div class="form-group">
+          <label>CNPJ</label>
+          <input type="text" id="in_forn_cnpj" value="13.749.243/0001-79">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Itens Solicitados</h3>
+      <table class="input-table" id="itemsTable">
+        <thead>
+          <tr>
+            <th style="width: 15%">Cód. Item</th>
+            <th style="width: 55%">Descrição</th>
+            <th style="width: 15%">Qtd</th>
+            <th style="width: 15%">Ação</th>
+          </tr>
+        </thead>
+        <tbody id="itemsBody">
+        </tbody>
+      </table>
+      <button class="btn-add" onclick="addRow()">+ Adicionar Item</button>
+    </div>
+
+    <button class="btn-gerar" onclick="gerarDocumento()">GERAR PEDIDO IMPRESSO</button>
+  </div>
+</div>
+
+<button class="btn-print-ctrl" id="btnPrint" style="display:none;" onclick="window.print()"><i class="fa-solid fa-print"></i> Imprimir Pedido</button>
+<button class="btn-print-ctrl" id="btnBack" style="display:none; right: 180px; background:#444;" onclick="voltarSistema()">Voltar</button>
+
+<div class="document-view" id="documentView">
+  <div class="doc-header">
+    <div class="doc-header-left">
+      <h1>PEDIDO DE COMPRA INTERNO</h1>
+      <p>Distribuidora Noroeste Ltda. — Almoxarifado Administrativo</p>
+    </div>
+    <div class="doc-header-right">
+      <div style="font-size: 14px; text-transform: uppercase;">Nº Pedido</div>
+      <div class="oc-num" id="out_num"></div>
+    </div>
+  </div>
+
+  <div class="doc-box">
+    <div class="doc-box-title">DADOS DA REQUISIÇÃO</div>
+    <div class="doc-box-content" style="grid-template-columns: 1fr 1fr 1fr;">
+      <div><strong>Data:</strong> <span id="out_data"></span></div>
+      <div><strong>Setor Requisitante:</strong> <span id="out_setor"></span></div>
+      <div><strong>Fornecedor Recomendado:</strong> <span id="out_forn"></span></div>
+    </div>
+  </div>
+
+  <div class="doc-box">
+    <div class="doc-box-title">RELAÇÃO DE MATERIAIS SOLICITADOS</div>
+    <table class="doc-table">
+      <thead>
+        <tr>
+          <th style="width: 10%">Item</th>
+          <th style="width: 20%">Código</th>
+          <th style="width: 50%">Especificação Técnica</th>
+          <th style="width: 20%; text-align:center;">Qtd Solicitada</th>
+        </tr>
+      </thead>
+      <tbody id="out_table_body"></tbody>
+    </table>
+  </div>
+
+  <div style="margin-top:20px; font-size:12px; padding:15px; border:1px solid #000;">
+    <strong>Observações Justificativas:</strong> Reposição programada conforme política de ressuprimento D-15.
+  </div>
+
+  <div class="doc-assinaturas">
+    <div>Assinatura do Requisitante</div>
+    <div>Aprovação da Gerência (Visto)</div>
+  </div>
+  
+  <div class="doc-footer">SIMULADOR PEDAGÓGICO — SENAC 2026</div>
+</div>
+
+<script>
+document.getElementById('in_data').valueAsDate = new Date();
+
+function addRow(c='', d='', q='') {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" class="i_cod" value="${c}"></td>
+    <td><input type="text" class="i_desc" value="${d}"></td>
+    <td><input type="number" class="i_qtd" value="${q || 1}"></td>
+    <td><button class="btn-icon" onclick="removeRow(this)">X</button></td>
+  `;
+  document.getElementById('itemsBody').appendChild(tr);
+}
+
+function removeRow(btn) { btn.parentNode.parentNode.remove(); }
+
+function gerarDocumento() {
+  document.getElementById('out_num').innerText = document.getElementById('in_num').value;
+  let d = document.getElementById('in_data').value;
+  document.getElementById('out_data').innerText = d ? d.split('-').reverse().join('/') : '';
+  document.getElementById('out_setor').innerText = document.getElementById('in_setor').value;
+  document.getElementById('out_forn').innerText = document.getElementById('in_forn_nome').value;
+
+  const outBody = document.getElementById('out_table_body');
+  outBody.innerHTML = '';
+  const rows = document.querySelectorAll('#itemsBody tr');
+  rows.forEach((row, idx) => {
+    const cod = row.querySelector('.i_cod').value;
+    const desc = row.querySelector('.i_desc').value;
+    const qtd = row.querySelector('.i_qtd').value;
+    if(desc.trim()!==''){
+      outBody.innerHTML += `<tr><td style="text-align:center;">${idx+1}</td><td>${cod}</td><td>${desc}</td><td style="text-align:center;">${qtd}</td></tr>`;
+    }
+  });
+
+  document.getElementById('systemView').style.display = 'none';
+  document.getElementById('documentView').style.display = 'block';
+  document.getElementById('btnPrint').style.display = 'block';
+  document.getElementById('btnBack').style.display = 'block';
+}
+
+function voltarSistema() {
+  document.getElementById('systemView').style.display = 'block';
+  document.getElementById('documentView').style.display = 'none';
+  document.getElementById('btnPrint').style.display = 'none';
+  document.getElementById('btnBack').style.display = 'none';
+}
+
+window.onload = function() {
+  addRow("PROT-01", "Arroz Rosalito Premium", 20);
+  addRow("PROT-02", "Arroz Rosalito Integral", 15);
+  addRow("PROT-03", "Farinha Mand. Bacon", 10);
+};
+</script>
+</body>
+</html>

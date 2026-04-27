@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERP Learning - Emissor de NF-e</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500;600&display=swap');
+  
+  :root {
+    /* Cores do Sistema (Formulário) */
+    --sys-azul: #004587;
+    --sys-laranja: #F7941D;
+    --sys-cinza: #F2F2F2;
+    --sys-borda: #E0E0E0;
+    --sys-texto: #1A1A1A;
+    --sys-branco: #FFFFFF;
+
+    /* Cores estritas do DANFE Impresso */
+    --d-azul: #004587;
+    --d-escuro: #002D5A;
+    --d-laranja: #F7941D;
+    --d-cinza: #F2F2F2;
+    --d-borda: #AAAAAA;
+    --d-preto: #1A1A1A;
+    --d-medio: #444444;
+    --d-suave: #888888;
+    --d-verm: #A32D2D;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Montserrat', sans-serif; background: var(--sys-cinza); color: var(--sys-texto); }
+
+  /* ── INTERFACE DO SISTEMA ───────────────────── */
+  .system-view { padding: 40px 20px; max-width: 1000px; margin: 0 auto; display: block; }
+  .system-header { background: var(--sys-azul); color: var(--sys-branco); padding: 25px 30px; border-radius: 12px 12px 0 0; display: flex; justify-content: space-between; align-items: center; }
+  .system-header h1 { font-size: 24px; }
+  .system-header .badge { background: var(--sys-laranja); color: var(--sys-texto); padding: 5px 15px; border-radius: 20px; font-size: 14px; font-weight: 700; }
+
+  .form-container { background: var(--sys-branco); padding: 30px; border-radius: 0 0 12px 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+  .form-section { margin-bottom: 30px; }
+  .form-section h3 { font-size: 18px; color: var(--sys-azul); border-bottom: 2px solid var(--sys-cinza); padding-bottom: 10px; margin-bottom: 20px; }
+  
+  .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom:15px; }
+  .form-group { display: flex; flex-direction: column; }
+  .form-group label { font-size: 13px; font-weight: 600; color: #555; margin-bottom: 5px; }
+  .form-group input, .form-group select, .form-group textarea { padding: 10px 15px; border: 1px solid var(--sys-borda); border-radius: 6px; font-family: 'Montserrat', sans-serif; font-size: 14px; transition: border 0.3s; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--sys-laranja); outline: none; }
+  
+  table.input-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+  table.input-table th { background: var(--sys-cinza); padding: 10px; text-align: left; color: var(--sys-texto); }
+  table.input-table td { padding: 5px; }
+  table.input-table input { width: 100%; padding: 8px; border: 1px solid var(--sys-borda); border-radius: 4px; font-size: 13px; font-family: 'Montserrat', sans-serif; }
+  
+  .btn-add { background: #e5f5f0; color: #0F6E56; border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; margin-top: 10px; }
+  
+  .btn-gerar { background: var(--sys-laranja); color: white; border: none; padding: 15px 30px; font-size: 16px; font-weight: 700; border-radius: 8px; cursor: pointer; width: 100%; margin-top: 20px; transition: 0.3s; }
+  .btn-gerar:hover { background: #e08316; }
+
+  /* ── DANFE IMPRESSO ──────────────────────── */
+  .document-view { display: none; background: white; padding: 0; }
+  .danfe { font-family: 'Barlow', sans-serif; font-size: 11px; color: var(--d-preto); width: 210mm; min-height: 297mm; background: white; margin: 20px auto; padding: 6mm; position: relative; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+  
+  .danfe::before { content: 'SEM VALOR FISCAL · DOCUMENTO PEDAGÓGICO · SENAC ARAÇATUBA 2026'; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-33deg); font-size: 11px; font-weight: 500; color: rgba(0,0,0,0.055); white-space: nowrap; pointer-events: none; z-index: 0; letter-spacing: 2px; text-align: center; line-height: 60px; width: 200%; }
+  .content { position: relative; z-index: 1; }
+
+  .header-d { display: grid; grid-template-columns: 1fr 44mm; margin-bottom: 1mm; }
+  .header-left { background: var(--d-azul); padding: 4mm 5mm; }
+  .header-left h1 { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; color: white; line-height: 1; margin:0; }
+  .header-left p { font-size: 9px; color: #AACCEE; margin-top: 2px; margin-bottom:0; }
+  .header-right { background: var(--d-escuro); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3mm; }
+  .header-right .nf-label { font-size: 8px; color: #8AAACC; }
+  .header-right .nf-num { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; color: white; line-height: 1.1; }
+  .header-right .nf-serie { font-size: 8px; color: #8AAACC; }
+
+  .faixa-ped { background: var(--d-laranja); text-align: center; padding: 2px 0; font-size: 8px; font-weight: 600; color: white; margin-bottom: 1.5mm; }
+
+  .bloco { border: 0.5px solid var(--d-borda); margin-bottom: 1.5mm; }
+  .bloco-header { background: var(--d-azul); color: white; font-size: 8px; font-weight: 600; padding: 2px 4px; text-transform: uppercase; }
+
+  .grid-d { display: grid; border-top: 0.5px solid var(--d-borda); }
+  .cel { padding: 2px 4px 3px; border-right: 0.5px solid var(--d-borda); }
+  .cel:last-child { border-right: none; }
+  .cel-label { font-size: 7px; color: var(--d-suave); line-height: 1.4; display: block; }
+  .cel-val { font-size: 11px; font-weight: 600; color: var(--d-preto); line-height: 1.3; }
+  .cel-val.azul { color: var(--d-azul); }
+  .cel-val.verm { color: var(--d-verm); }
+  .cel-val.grande { font-size: 13px; }
+  .cel-val.mono { font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.5px; }
+
+  .bg-cinza { background: var(--d-cinza); }
+  .bg-azul-cl { background: #EEF4FA; }
+
+  .emit-danfe { display: grid; grid-template-columns: 1fr 44mm; gap: 1.5mm; margin-bottom: 1.5mm; }
+  .emit-box { border: 0.5px solid var(--d-borda); }
+  .emit-body { padding: 3px 5px; }
+  .emit-nome { font-size: 13px; font-weight: 700; color: var(--d-azul); font-family: 'Barlow Condensed', sans-serif; }
+  .emit-sub { font-size: 8.5px; color: var(--d-medio); margin-top: 1px; }
+
+  .danfe-info { border: 0.5px solid var(--d-borda); }
+  .danfe-info-item { padding: 2px 5px 3px; border-bottom: 0.5px solid var(--d-borda); }
+  .danfe-info-item:last-child { border-bottom: none; }
+
+  .chave-grid { display: grid; grid-template-columns: 1fr 52mm; border-top: 0.5px solid var(--d-borda); }
+  .chave-val { font-family: 'Barlow Condensed', sans-serif; font-size: 11.5px; font-weight: 500; letter-spacing: 1px; color: var(--d-preto); padding: 3px 5px 4px; background: var(--d-cinza); }
+  .prot-box { padding: 3px 5px 4px; background: var(--d-cinza); border-left: 0.5px solid var(--d-borda); }
+
+  table.produtos { width: 100%; border-collapse: collapse; font-size: 9.5px; }
+  table.produtos thead tr { background: var(--d-azul); color: white; }
+  table.produtos thead th { padding: 2px 3px; font-weight: 600; font-size: 8px; text-align: left; border-right: 0.5px solid rgba(255,255,255,0.2); }
+  table.produtos tbody tr { border-bottom: 0.5px solid var(--d-borda); }
+  table.produtos tbody tr:nth-child(even) { background: var(--d-cinza); }
+  table.produtos tbody td { padding: 2px 3px; border-right: 0.5px solid var(--d-borda); vertical-align: top; }
+  table.produtos tfoot td { padding: 2px 3px; font-weight: 700; border-top: 0.5px solid var(--d-borda); border-right: 0.5px solid var(--d-borda); font-size: 10px; }
+  .text-right { text-align: right; }
+  .text-center { text-align: center; }
+
+  .receb-grid { display: grid; grid-template-columns: 1fr 1fr; border-top: 0.5px solid var(--d-borda); }
+  .sig-line { border-top: 0.5px solid var(--d-borda); margin-top: 10mm; padding-top: 2px; font-size: 7.5px; color: var(--d-suave); }
+
+  @media print {
+    body { background: white; margin: 0; padding: 0; }
+    .system-view, .btn-print-ctrl { display: none !important; }
+    .document-view { display: block !important; padding: 0; }
+    .danfe { padding: 5mm; box-shadow: none; width: 100%; margin: 0; }
+    .danfe::before { position: fixed; }
+  }
+  .btn-print-ctrl { position: fixed; top: 20px; right: 20px; background: var(--sys-azul); color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; z-index: 1000; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+</style>
+</head>
+<body>
+
+<div class="system-view" id="systemView">
+  <div class="system-header">
+    <div>
+      <h1>Módulo Faturamento e Fiscal</h1>
+      <p style="font-size: 12px; margin-top: 5px; opacity: 0.9;">Ambiente de Simulação Pedagógica • Operação Galpão</p>
+    </div>
+    <div class="badge">Emissor NF-e</div>
+  </div>
+
+  <div class="form-container">
+    <div class="form-section">
+      <h3>Identificação da Nota e Emitente</h3>
+      <div class="grid-form">
+        <div class="form-group"><label>Número NF-e</label><input type="text" id="nfe_num" value="000.001.247"></div>
+        <div class="form-group"><label>Série</label><input type="text" id="nfe_serie" value="001"></div>
+        <div class="form-group"><label>Data Emissão</label><input type="date" id="nfe_data" value="2026-05-05"></div>
+        <div class="form-group"><label>Nat. Operação</label><input type="text" id="nfe_nat" value="Venda a Consumidor"></div>
+      </div>
+      <div class="grid-form">
+        <div class="form-group"><label>Razão Social do Emitente</label><input type="text" id="em_nome" value="Sul Alimentos Ltda."></div>
+        <div class="form-group"><label>CNPJ Emitente</label><input type="text" id="em_cnpj" value="13.749.243/0001-79"></div>
+        <div class="form-group"><label>IE Emitente</label><input type="text" id="em_ie" value="153.200.724.628"></div>
+        <div class="form-group"><label>Endereço e Contato</label><input type="text" id="em_end" value="Rua Braço do Sul, 873 — Vila Progredior - CEP: 05617-090"></div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Destinatário</h3>
+      <div class="grid-form">
+        <div class="form-group"><label>Razão Social Destinatário</label><input type="text" id="dest_nome" value="Distribuidora Noroeste Ltda."></div>
+        <div class="form-group"><label>CNPJ Destinatário</label><input type="text" id="dest_cnpj" value="59.233.742/0001-00"></div>
+        <div class="form-group"><label>IE Destinatário</label><input type="text" id="dest_ie" value="599.742.597.376"></div>
+        <div class="form-group"><label>Endereço Cidade/Estado/CEP</label><input type="text" id="dest_end" value="Rua Andrelino José Pedroso, 834 — Araçatuba/SP — 18044-580"></div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Transportadora / Frete</h3>
+      <div class="grid-form">
+        <div class="form-group"><label>Nome Transp.</label><input type="text" id="trans_nome" value="Transportadora Oeste Paulista Ltda."></div>
+        <div class="form-group"><label>Placa Veículo</label><input type="text" id="trans_placa" value="BCD-4E72 / SP"></div>
+        <div class="form-group"><label>Qtd Volumes</label><input type="text" id="trans_vol" value="66"></div>
+        <div class="form-group"><label>Espécie / Marca</label><input type="text" id="trans_esp" value="FARDOS / ROSALITO"></div>
+      </div>
+      <div class="grid-form" style="margin-top:10px;">
+        <div class="form-group"><label>Peso Bruto/Líquido</label><input type="text" id="trans_peso" value="726,000 kg / 660,000 kg"></div>
+        <div class="form-group"><label>Valor Frete (R$)</label><input type="number" step="0.01" id="v_frete" value="0.00" oninput="calcImpostos()"></div>
+        <div class="form-group"><label>Valor Seguro/Outros (R$)</label><input type="number" step="0.01" id="v_seg" value="0.00" oninput="calcImpostos()"></div>
+        <div class="form-group"><label>Chave de Acesso Aut. (Opcional)</label><input type="text" id="chave_acesso" value="3526 0513 7492 4300 0179 5500 1000 0012 4700 0001 2470"></div>
+      </div>
+      <div class="form-group">
+        <label>Informações Complementares DAE</label>
+        <textarea id="inf_cpl" rows="2" style="width:100%; font-family:'Montserrat',sans-serif;">OC de Referência: OC-0047/2026 | Condições: 30 dias — boleto bancário
+Mercadoria acompanhada de CT-e nº 000.016.891 | Documento emitido para fins pedagógicos</textarea>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Itens Faturados</h3>
+      <table class="input-table">
+        <thead>
+          <tr>
+            <th style="width: 30%">Descrição do Produto</th>
+            <th style="width: 8%">NCM</th>
+            <th style="width: 8%">CFOP</th>
+            <th style="width: 5%">UN</th>
+            <th style="width: 8%">QTD</th>
+            <th style="width: 10%">Vlr Unit. (R$)</th>
+            <th style="width: 10%">Vlr Total (R$)</th>
+            <th style="width: 10%">% ICMS</th>
+            <th style="width: 11%">Vlr ICMS (R$)</th>
+          </tr>
+        </thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+      <button class="btn-add" onclick="addRow()">+ Adicionar Nova Linha Faturada</button>
+    </div>
+
+    <button class="btn-gerar" onclick="gerarDocumento()">PROCESSAR FATURAMENTO E GERAR CHAVE DANFE</button>
+  </div>
+</div>
+
+<!-- CONTROLES DOCUMENTO -->
+<button class="btn-print-ctrl" id="btnPrint" style="display:none;" onclick="window.print()"><i class="fa-solid fa-print"></i> Imprimir Original</button>
+<button class="btn-print-ctrl" id="btnBack" style="display:none; right: 210px; background:#444;" onclick="voltarSistema()"><i class="fa-solid fa-arrow-left"></i> Voltar ao Faturamento</button>
+
+<!-- DANFE VIEW -->
+<div class="document-view" id="documentView">
+<div class="danfe">
+<div class="content">
+
+  <!-- CABEÇALHO -->
+  <div class="header-d">
+    <div class="header-left">
+      <h1>DANFE</h1><p>Documento Auxiliar da Nota Fiscal Eletrônica</p>
+    </div>
+    <div class="header-right">
+      <span class="nf-label">NF-e Nº</span>
+      <span class="nf-num" id="out_nfe_num"></span>
+      <span class="nf-serie" id="out_nfe_serie"></span>
+    </div>
+  </div>
+  <div class="faixa-ped">SEM VALOR FISCAL — DOCUMENTO PEDAGÓGICO — OPERAÇÃO GALPÃO | SENAC 2026</div>
+
+  <!-- EMITENTE E DANFE INFO -->
+  <div class="emit-danfe">
+    <div class="emit-box">
+      <div class="bloco-header">Identificação do Emitente</div>
+      <div class="emit-body">
+        <div class="emit-nome" id="out_em_nome"></div>
+        <div class="emit-sub" id="out_em_end"></div>
+        <div class="emit-sub" style="margin-top:2px;" id="out_em_doc"></div>
+      </div>
+    </div>
+    <div class="danfe-info">
+      <div class="bloco-header">DANFE</div>
+      <div class="danfe-info-item"><span class="cel-label">Entrada / Saída</span><span class="cel-val">1 — Saída</span></div>
+      <div class="danfe-info-item"><span class="cel-label">Finalidade</span><span class="cel-val" style="font-size:9.5px;">1 — NF-e Normal</span></div>
+      <div class="danfe-info-item"><span class="cel-label">CFOP Principal</span><span class="cel-val azul grande">5102</span></div>
+      <div class="danfe-info-item"><span class="cel-label">CNAE / CRT</span><span class="cel-val" style="font-size:9px;">4639-7/01 &nbsp;|&nbsp; CRT 1</span></div>
+    </div>
+  </div>
+
+  <!-- CHAVE DE ACESSO -->
+  <div class="bloco">
+    <div class="bloco-header">Chave de Acesso NF-e</div>
+    <div class="chave-grid">
+      <div class="chave-val" id="out_chave"></div>
+      <div class="prot-box">
+        <span class="cel-label">Protocolo de Autorização</span>
+        <span class="cel-val azul mono" style="font-size:11px;">135260148929301</span><br>
+        <span class="cel-label" style="margin-top:1px;">Data/Hora: 05/05/2026 08:32</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NATUREZA / DATAS -->
+  <div class="bloco">
+    <div class="grid-d" style="grid-template-columns: 2fr 1fr 1fr 1fr 1fr;">
+      <div class="cel"><span class="cel-label">Natureza da Operação</span><span class="cel-val" id="out_nfe_nat"></span></div>
+      <div class="cel"><span class="cel-label">Data de Emissão</span><span class="cel-val" id="out_nfe_data"></span></div>
+      <div class="cel"><span class="cel-label">Data de Saída</span><span class="cel-val" id="out_nfe_data2"></span></div>
+      <div class="cel"><span class="cel-label">Hora de Saída</span><span class="cel-val">08:30</span></div>
+      <div class="cel"><span class="cel-label">Forma de Pagamento</span><span class="cel-val" style="font-size:9.5px;">1 — A prazo</span></div>
+    </div>
+  </div>
+
+  <!-- EMITENTE FISCAL -->
+  <div class="bloco">
+    <div class="grid-d" style="grid-template-columns: 1fr 1fr 1fr 1fr;">
+      <div class="cel"><span class="cel-label">CNPJ do Emitente</span><span class="cel-val mono" id="out_em_cnpj_b"></span></div>
+      <div class="cel"><span class="cel-label">IE do Emitente</span><span class="cel-val mono" id="out_em_ie_b"></span></div>
+      <div class="cel"><span class="cel-label">IE do Substituto</span><span class="cel-val">—</span></div>
+      <div class="cel"><span class="cel-label">IM / CNAE</span><span class="cel-val" style="font-size:9.5px;">123.456-7 / 4639-7/01</span></div>
+    </div>
+  </div>
+
+  <!-- DESTINATÁRIO -->
+  <div class="bloco">
+    <div class="bloco-header">Destinatário / Remetente</div>
+    <div style="display:grid; grid-template-columns:1fr 36mm; border-top:0.5px solid var(--d-borda);">
+      <div style="padding:3px 5px;">
+        <div style="font-size:13px;font-weight:700;color:var(--d-azul);font-family:'Barlow Condensed',sans-serif;" id="out_dest_nome"></div>
+        <div class="emit-sub" id="out_dest_doc"></div>
+        <div class="emit-sub" id="out_dest_end"></div>
+      </div>
+      <div class="bg-cinza" style="padding:3px 5px;border-left:0.5px solid var(--d-borda);display:flex;flex-direction:column;justify-content:center;align-items:center;">
+        <span class="cel-label">Data de Saída</span>
+        <span class="cel-val azul" style="font-size:14px;" id="out_dest_ds"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CÁLCULO DO IMPOSTO -->
+  <div class="bloco">
+    <div class="bloco-header">Cálculo do Imposto</div>
+    <div class="grid-d" style="grid-template-columns:repeat(7,1fr); border-top:0.5px solid var(--d-borda);">
+      <div class="cel bg-cinza"><span class="cel-label">BC ICMS</span><span class="cel-val" id="out_bc_icms"></span></div>
+      <div class="cel bg-cinza"><span class="cel-label">Vlr ICMS</span><span class="cel-val" id="out_vlr_icms"></span></div>
+      <div class="cel bg-cinza"><span class="cel-label">BC ICMS ST</span><span class="cel-val">R$ 0,00</span></div>
+      <div class="cel bg-cinza"><span class="cel-label">Vlr ICMS ST</span><span class="cel-val">R$ 0,00</span></div>
+      <div class="cel bg-cinza"><span class="cel-label">Vlr PIS</span><span class="cel-val">R$ 14,83</span></div>
+      <div class="cel bg-cinza"><span class="cel-label">Vlr COFINS</span><span class="cel-val">R$ 68,43</span></div>
+      <div class="cel bg-cinza"><span class="cel-label">Vlr IPI</span><span class="cel-val">R$ 0,00</span></div>
+    </div>
+    <div class="grid-d" style="grid-template-columns:1fr 1fr 1fr 1fr 2fr; border-top:0.5px solid var(--d-borda);">
+      <div class="cel"><span class="cel-label">Vlr Frete</span><span class="cel-val" id="out_vlr_frete"></span></div>
+      <div class="cel"><span class="cel-label">Vlr Seguro</span><span class="cel-val" id="out_vlr_seg"></span></div>
+      <div class="cel"><span class="cel-label">Descontos</span><span class="cel-val">R$ 0,00</span></div>
+      <div class="cel"><span class="cel-label">Outras Desp.</span><span class="cel-val">R$ 0,00</span></div>
+      <div class="cel bg-azul-cl" style="display:flex;align-items:center;justify-content:space-between;padding:2px 8px;">
+        <span class="cel-label" style="font-size:8px;font-weight:700;color:var(--d-azul);">VALOR TOTAL DA NF</span>
+        <span style="font-size:16px;font-weight:700;color:var(--d-azul);font-family:'Barlow Condensed',sans-serif;" id="out_total_nfe"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRANSPORTADOR -->
+  <div class="bloco">
+    <div class="bloco-header">Transportador / Volumes Transportados</div>
+    <div class="grid-d" style="grid-template-columns:2fr 1.5fr 1fr; border-top:0.5px solid var(--d-borda);">
+      <div class="cel">
+        <span class="cel-label">Transportadora</span>
+        <span class="cel-val azul" style="font-size:10.5px;" id="out_trans"></span>
+      </div>
+      <div class="cel">
+        <span class="cel-label">Modalidade do Frete</span>
+        <span class="cel-val" style="font-size:9.5px;">0 — Por conta do Emitente (CIF)</span>
+        <span class="cel-label" style="margin-top:1px;">RNTRC/ANTT: 04721983</span>
+      </div>
+      <div class="cel">
+        <span class="cel-label">Placa / Veículo</span>
+        <span class="cel-val azul" style="font-size:13px;" id="out_placa"></span>
+        <span class="cel-label" style="margin-top:1px;">Lacre Nº: OPG-2026</span>
+      </div>
+    </div>
+    <div class="grid-d" style="grid-template-columns:repeat(5,1fr); border-top:0.5px solid var(--d-borda);">
+      <div class="cel bg-cinza"><span class="cel-label">Qtd Volumes</span><span class="cel-val" id="out_vol"></span></div>
+      <div class="cel bg-cinza"><span class="cel-label">Espécie</span><span class="cel-val" id="out_esp"></span></div>
+      <div class="cel bg-cinza"><span class="cel-label">Marca</span><span class="cel-val">Diversas</span></div>
+      <div class="cel bg-cinza"><span class="cel-label">Peso Bruto / Líquido</span><span class="cel-val" id="out_peso"></span></div>
+      <div class="cel bg-cinza"></div>
+    </div>
+  </div>
+
+  <!-- PRODUTOS -->
+  <div class="bloco">
+    <div class="bloco-header">Dados dos Produtos / Serviços</div>
+    <table class="produtos">
+      <thead>
+        <tr>
+          <th style="width:4%">Nº</th>
+          <th style="width:28%">Descrição do Produto</th>
+          <th style="width:7%">NCM</th>
+          <th style="width:5%">CFOP</th>
+          <th style="width:4%">UN</th>
+          <th style="width:5%">QTD</th>
+          <th style="width:7%">Vlr Unit</th>
+          <th style="width:7%">BC ICMS</th>
+          <th style="width:5%">%ICMS</th>
+          <th style="width:7%">Vlr ICMS</th>
+          <th style="width:6%">%PIS/COF</th>
+          <th style="width:8%">Vlr Total</th>
+        </tr>
+      </thead>
+      <tbody id="out_table_body"></tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4" style="color:var(--d-azul);">TOTAIS</td>
+          <td id="tft_un" class="text-center" style="color:var(--d-medio);">FD</td>
+          <td id="tft_qtd" class="text-center" style="color:var(--d-medio);"></td>
+          <td class="text-right"></td>
+          <td id="tft_bc" class="text-right" style="color:var(--d-medio);"></td>
+          <td></td>
+          <td id="tft_vicms" class="text-right" style="color:var(--d-medio);"></td>
+          <td></td>
+          <td id="tft_vt" class="text-right" style="color:var(--d-azul);font-size:12px;"></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- INFO E RECEBIMENTO -->
+  <div class="bloco">
+    <div style="display:grid;grid-template-columns:1fr 44mm;">
+      <div>
+        <div class="bloco-header">Informações Complementares</div>
+        <div style="padding:3px 5px;font-size:9.5px;color:var(--d-medio); white-space:pre-wrap;" id="out_inf_cpl"></div>
+      </div>
+      <div style="border-left:0.5px solid var(--d-borda);">
+        <div class="bloco-header">Reservado ao Fisco</div>
+        <div style="padding:3px 5px;font-size:9px;color:var(--d-suave);">Uso exclusivo do fisco.</div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- RECEBIMENTO -->
+  <div class="bloco">
+    <div class="bloco-header">Recebimento</div>
+    <div class="receb-grid">
+      <div style="padding:4px 5px 3px; border-right:0.5px solid var(--d-borda);">
+        <p style="font-size:9.5px;">Recebemos os produtos e/ou serviços constantes da Nota Fiscal acima indicada.</p>
+        <p style="font-size:9.5px;margin-top:3px;">DATA DO RECEBIMENTO: ______ / ______ / __________</p>
+        <div class="sig-line">Assinatura / Identificação / RG do Recebedor</div>
+      </div>
+      <div style="padding:4px 5px 3px;">
+        <p style="font-size:9px;color:var(--d-suave);">Carimbo da Empresa:</p>
+        <div class="sig-line">Carimbo e Assinatura</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+</div>
+
+<script>
+function addRow(d='', n='1006.30', c='5102', u='FD', q='1', vu='0.00', vt='0.00', pic='12', vic='0.00') {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" class="i_desc" value="${d}"></td>
+    <td><input type="text" class="i_ncm" value="${n}"></td>
+    <td><input type="text" class="i_cfop" value="${c}"></td>
+    <td><input type="text" class="i_un" value="${u}"></td>
+    <td><input type="number" class="i_qtd" value="${q}" oninput="calcImpostos()"></td>
+    <td><input type="number" step="0.01" class="i_vlr_u" value="${vu}" oninput="calcImpostos()"></td>
+    <td><input type="text" class="i_vlr_t" value="${vt}" readonly style="background:#eee; text-align:right;"></td>
+    <td><input type="number" class="i_picms" value="${pic}" oninput="calcImpostos()"></td>
+    <td><input type="text" class="i_vicms" value="${vic}" readonly style="background:#eee; text-align:right;"></td>
+  `;
+  document.getElementById('itemsBody').appendChild(tr);
+}
+
+function calcImpostos() {
+  const rows = document.querySelectorAll('#itemsBody tr');
+  rows.forEach(tr => {
+    const q = parseFloat(tr.querySelector('.i_qtd').value) || 0;
+    const vu = parseFloat(tr.querySelector('.i_vlr_u').value) || 0;
+    const pic = parseFloat(tr.querySelector('.i_picms').value) || 0;
+    const vt = q * vu;
+    const vic = vt * (pic / 100);
+    tr.querySelector('.i_vlr_t').value = vt.toFixed(2);
+    tr.querySelector('.i_vicms').value = vic.toFixed(2);
+  });
+}
+
+function gerarDocumento() {
+  const fmt = val => 'R$ ' + val.toLocaleString('pt-BR', {minimumFractionDigits:2});
+  const dt = document.getElementById('nfe_data').value.split('-').reverse().join('/');
+  
+  // Headers Mapeamento
+  document.getElementById('out_nfe_num').innerText = document.getElementById('nfe_num').value;
+  document.getElementById('out_nfe_serie').innerText = `Série ${document.getElementById('nfe_serie').value} | Folha 1/1`;
+  document.getElementById('out_nfe_nat').innerText = document.getElementById('nfe_nat').value;
+  document.getElementById('out_nfe_data').innerText = dt;
+  document.getElementById('out_nfe_data2').innerText = dt;
+  document.getElementById('out_dest_ds').innerText = dt;
+  
+  // Emitente Mapeamento
+  document.getElementById('out_em_nome').innerText = document.getElementById('em_nome').value;
+  document.getElementById('out_em_end').innerText = document.getElementById('em_end').value;
+  document.getElementById('out_em_doc').innerText = `CNPJ: ${document.getElementById('em_cnpj').value} | IE: ${document.getElementById('em_ie').value}`;
+  document.getElementById('out_em_cnpj_b').innerText = document.getElementById('em_cnpj').value;
+  document.getElementById('out_em_ie_b').innerText = document.getElementById('em_ie').value;
+
+  // Dest Mapeamento
+  document.getElementById('out_dest_nome').innerText = document.getElementById('dest_nome').value;
+  document.getElementById('out_dest_doc').innerText = `CNPJ: ${document.getElementById('dest_cnpj').value} | IE: ${document.getElementById('dest_ie').value}`;
+  document.getElementById('out_dest_end').innerText = document.getElementById('dest_end').value;
+
+  // Transp e Complementar Mapeamento
+  document.getElementById('out_trans').innerText = document.getElementById('trans_nome').value;
+  document.getElementById('out_placa').innerText = document.getElementById('trans_placa').value;
+  document.getElementById('out_vol').innerText = document.getElementById('trans_vol').value;
+  document.getElementById('out_esp').innerText = document.getElementById('trans_esp').value;
+  document.getElementById('out_peso').innerText = document.getElementById('trans_peso').value;
+  document.getElementById('out_chave').innerText = document.getElementById('chave_acesso').value;
+  document.getElementById('out_inf_cpl').innerText = document.getElementById('inf_cpl').value;
+
+  // Process Rows
+  let outBody = document.getElementById('out_table_body');
+  outBody.innerHTML = '';
+  
+  let tBc = 0, tVicms = 0, tTotal = 0, tQtd = 0;
+
+  const rows = document.querySelectorAll('#itemsBody tr');
+  rows.forEach((r, idx) => {
+    let d = r.querySelector('.i_desc').value;
+    if(!d.trim()) return;
+    let n = r.querySelector('.i_ncm').value;
+    let c = r.querySelector('.i_cfop').value;
+    let u = r.querySelector('.i_un').value;
+    let q = parseFloat(r.querySelector('.i_qtd').value)||0;
+    let vu = parseFloat(r.querySelector('.i_vlr_u').value)||0;
+    let vt = parseFloat(r.querySelector('.i_vlr_t').value)||0;
+    let pic = parseFloat(r.querySelector('.i_picms').value)||0;
+    let vic = parseFloat(r.querySelector('.i_vicms').value)||0;
+
+    tBc += vt; tVicms += vic; tTotal += vt; tQtd += q;
+
+    outBody.innerHTML += `<tr>
+      <td class="text-center">${idx+1}</td>
+      <td>${d}</td><td class="text-center">${n}</td><td class="text-center">${c}</td>
+      <td class="text-center">${u}</td><td class="text-center">${q}</td><td class="text-right">${vu.toLocaleString('pt-BR',{minimumFractionDigits:2})}</td>
+      <td class="text-right">${vt.toLocaleString('pt-BR',{minimumFractionDigits:2})}</td><td class="text-center">${pic}%</td>
+      <td class="text-right">${vic.toLocaleString('pt-BR',{minimumFractionDigits:2})}</td>
+      <td class="text-center">0,65/3,00</td>
+      <td class="text-right azul">${vt.toLocaleString('pt-BR',{minimumFractionDigits:2})}</td>
+    </tr>`;
+  });
+
+  // Calculate Frete/Seg
+  const vFrete = parseFloat(document.getElementById('v_frete').value) || 0;
+  const vSeg = parseFloat(document.getElementById('v_seg').value) || 0;
+  const finalCif = tTotal + vFrete + vSeg;
+
+  // Fill Taxes
+  document.getElementById('out_bc_icms').innerText = fmt(tBc);
+  document.getElementById('out_vlr_icms').innerText = fmt(tVicms);
+  document.getElementById('out_vlr_frete').innerText = fmt(vFrete);
+  document.getElementById('out_vlr_seg').innerText = fmt(vSeg);
+  
+  // Fill Footers
+  document.getElementById('tft_qtd').innerText = tQtd + ' UN';
+  document.getElementById('tft_bc').innerText = fmt(tBc);
+  document.getElementById('tft_vicms').innerText = fmt(tVicms);
+  document.getElementById('tft_vt').innerText = fmt(tTotal);
+  
+  // Total NF
+  document.getElementById('out_total_nfe').innerText = fmt(finalCif);
+
+  document.getElementById('systemView').style.display = 'none';
+  document.getElementById('documentView').style.display = 'block';
+  document.getElementById('btnPrint').style.display = 'block';
+  document.getElementById('btnBack').style.display = 'block';
+}
+
+function voltarSistema() {
+  document.getElementById('systemView').style.display = 'block';
+  document.getElementById('documentView').style.display = 'none';
+  document.getElementById('btnPrint').style.display = 'none';
+  document.getElementById('btnBack').style.display = 'none';
+}
+
+window.onload = () => {
+  addRow("Arroz Rosalito Premium — FD 30x1kg", "1006.30.21", "5102", "FD", "20", "42.00", "840.00", "12", "100.80");
+  addRow("Arroz Rosalito Integral — FD 10x1kg", "1006.40.00", "5102", "FD", "18", "28.50", "513.00", "12", "61.56");
+  addRow("Farinha Mandioca Torrada Bacon — FD 20x500g", "1106.20.00", "5102", "FD", "10", "31.00", "310.00", "12", "37.20");
+  addRow("Farinha Milho Cebola e Alho — FD 20x500g", "1102.20.00", "5102", "FD", "12", "29.50", "354.00", "12", "42.48");
+  addRow("Feijão Rosalito Preto — FD 30x1kg", "0713.33.19", "5102", "FD", "6", "44.00", "264.00", "12", "31.68");
+};
+</script>
+</body>
+</html>

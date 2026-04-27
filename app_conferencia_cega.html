@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERP Learning - Módulo Conferência Cega</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+  
+  :root {
+    --primaria: #1A1A1A; /* Escuro tech para operação */
+    --secundaria: #F7941D;
+    --cinza-claro: #F2F2F2;
+    --borda: #E0E0E0;
+    --texto: #1A1A1A;
+    --branco: #FFFFFF;
+    --alerta: #A32D2D;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Montserrat', sans-serif; background: #e8e8e8; color: var(--texto); }
+
+  /* ── INTERFACE DO SISTEMA ───────────────────── */
+  .system-view { padding: 40px 20px; max-width: 1000px; margin: 0 auto; display: block; }
+  .system-header { background: var(--primaria); color: var(--branco); padding: 25px 30px; border-radius: 12px 12px 0 0; display: flex; justify-content: space-between; align-items: center; border-bottom: 5px solid var(--secundaria); }
+  .system-header h1 { font-size: 24px; }
+  .system-header .badge { background: var(--secundaria); color: var(--texto); padding: 5px 15px; border-radius: 20px; font-size: 14px; font-weight: 700; }
+
+  .form-container { background: var(--branco); padding: 30px; border-radius: 0 0 12px 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+  .form-section { margin-bottom: 30px; }
+  .form-section h3 { font-size: 18px; color: var(--primaria); border-bottom: 2px solid var(--cinza-claro); padding-bottom: 10px; margin-bottom: 20px; }
+  
+  .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+  .form-group { display: flex; flex-direction: column; }
+  .form-group label { font-size: 13px; font-weight: 600; color: #555; margin-bottom: 5px; }
+  .form-group input, .form-group select { padding: 10px 15px; border: 1px solid var(--borda); border-radius: 6px; font-family: 'Montserrat', sans-serif; font-size: 14px; transition: border 0.3s; }
+  .form-group input:focus, .form-group select:focus { border-color: var(--secundaria); outline: none; }
+  
+  table.input-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  table.input-table th { background: var(--primaria); color: white; padding: 10px; text-align: left; }
+  table.input-table td { padding: 5px; border-bottom: 1px solid var(--borda); }
+  table.input-table input[type="text"], table.input-table input[type="number"] { width: 100%; padding: 8px; border: 1px solid var(--borda); border-radius: 4px; font-size: 13px; }
+  
+  .btn-icon { background: #feebeb; color: var(--alerta); border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+  .btn-add { background: #fdf4e9; color: var(--secundaria); border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 13px; margin-top: 10px; }
+  
+  .btn-gerar { background: var(--primaria); color: white; border: none; padding: 15px 30px; font-size: 16px; font-weight: 700; border-radius: 8px; cursor: pointer; width: 100%; margin-top: 20px; transition: 0.3s; }
+  .btn-gerar:hover { background: #333; }
+
+  /* ── DOCUMENTO IMPRESSO ──────────────────────── */
+  .document-view { display: none; background: white; width: 210mm; min-height: 297mm; margin: 0 auto; padding: 15mm; font-family: monospace; font-size: 14px; position: relative; }
+  .doc-header { text-align: center; border-bottom: 2px dashed #000; padding-bottom: 10px; margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; text-transform: uppercase; margin-bottom: 5px; }
+  
+  .doc-box-content { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+  
+  table.doc-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; border-top: 2px dashed #000; border-bottom: 2px dashed #000; }
+  table.doc-table th { text-align: left; padding: 8px 0; border-bottom: 1px dashed #000; }
+  table.doc-table td { padding: 8px 0; border-bottom: 1px dotted #ccc; }
+  
+  .doc-assinaturas { margin-top: 60px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; text-align: center; }
+  .doc-assinaturas div { border-top: 1px dashed #000; padding-top: 10px; }
+
+  @media print {
+    body { background: white; margin: 0; padding: 0; }
+    .system-view, .btn-print-ctrl { display: none !important; }
+    .document-view { display: block !important; width: 100%; padding: 0; }
+  }
+  .btn-print-ctrl { position: fixed; top: 20px; right: 20px; background: var(--primaria); color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; z-index: 1000; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+</style>
+</head>
+<body>
+
+<div class="system-view" id="systemView">
+  <div class="system-header">
+    <div>
+      <h1>WMS - Coletor de Dados</h1>
+      <p style="font-size: 12px; margin-top: 5px; color: var(--secundaria);">Simulador Logístico • Operação Galpão</p>
+    </div>
+    <div class="badge">Conferência Cega</div>
+  </div>
+
+  <div class="form-container">
+    <div class="form-section">
+      <h3>Dados da Descarga</h3>
+      <div class="grid-form">
+        <div class="form-group">
+          <label>Identificação do Conferente</label>
+          <input type="text" id="in_conferente" value="Operador Logístico - Equipe 1">
+        </div>
+        <div class="form-group">
+          <label>Placa do Veículo Trabalhado</label>
+          <input type="text" id="in_placa" value="BCD-4E72">
+        </div>
+        <div class="form-group">
+          <label>Doca / Portão</label>
+          <input type="text" id="in_doca" value="Doca 02">
+        </div>
+        <div class="form-group">
+          <label>Data / Hora</label>
+          <input type="datetime-local" id="in_datahora">
+        </div>
+      </div>
+      <div class="grid-form" style="margin-top:15px;">
+        <div class="form-group">
+          <label>Estado Geral do Veículo / Lacre</label>
+          <select id="in_lacre">
+            <option>Intacto / Conforme OPG-2026-001</option>
+            <option>Violado / Roto</option>
+            <option>Sem Lacre</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>Bipagem Virtual (Contagem Visual e Qualitativa)</h3>
+      <p style="font-size:12px; margin-bottom:15px; color:#666;">Atenção: Não consulte o DANFE. Insira apenas o que está fisicamente na doca.</p>
+      <table class="input-table" id="itemsTable">
+        <thead>
+          <tr>
+            <th style="width: 30%">Cód. Barras / Descrição Visual</th>
+            <th style="width: 15%">Embalagem</th>
+            <th style="width: 15%">Qtd Física Apurada</th>
+            <th style="width: 15%">Avaria / Umidade?</th>
+            <th style="width: 15%">Obs. Qualidade</th>
+            <th style="width: 10%">...</th>
+          </tr>
+        </thead>
+        <tbody id="itemsBody">
+        </tbody>
+      </table>
+      <button class="btn-add" onclick="addRow()">+ Registrar Novo Pallet/Item</button>
+    </div>
+
+    <button class="btn-gerar" onclick="gerarDocumento()">CONCLUIR CONTAGEM E EMITIR RELATÓRIO DE DESCARGA</button>
+  </div>
+</div>
+
+<button class="btn-print-ctrl" id="btnPrint" style="display:none;" onclick="window.print()"><i class="fa-solid fa-print"></i> Imprimir Laudo</button>
+<button class="btn-print-ctrl" id="btnBack" style="display:none; right: 180px; background:#444;" onclick="voltarSistema()">Voltar</button>
+
+<div class="document-view" id="documentView">
+  <div class="doc-header">
+    <h1>RELATÓRIO DE CONFERÊNCIA CEGA DE RECEBIMENTO</h1>
+    <p>SISTEMA WMS - NOROESTE LTDA.</p>
+  </div>
+
+  <div class="doc-box-content">
+    <div><strong>Operador / Conferente:</strong> <span id="out_conf"></span></div>
+    <div><strong>Placa do Veículo:</strong> <span id="out_placa"></span></div>
+    <div><strong>Doca Operacional:</strong> <span id="out_doca"></span></div>
+    <div><strong>Data / Hora Registro:</strong> <span id="out_dh"></span></div>
+    <div style="grid-column: 1 / span 2;"><strong>Condição do Baú/Lacre:</strong> <span id="out_lacre"></span></div>
+  </div>
+
+  <table class="doc-table">
+    <thead>
+      <tr>
+        <th style="width: 40%">Produto (Inspeção Visual)</th>
+        <th style="width: 15%">EMB</th>
+        <th style="width: 15%; text-align:center;">Qtd Física</th>
+        <th style="width: 30%">Observações de Qualidade (NCs)</th>
+      </tr>
+    </thead>
+    <tbody id="out_table_body"></tbody>
+  </table>
+
+  <div style="margin-top:20px;">
+    <strong>DECLARAÇÃO:</strong> Atesto que os dados descritos acima correspondem única e exclusivamente à realidade física constatada durante a descarga, antes do confronto documental com o DANFE e OC.<br><br>
+    Documento emitido pelo simulador pedagógico Senac Operação Galpão.
+  </div>
+
+  <div class="doc-assinaturas">
+    <div>Assinatura do Conferente (Digital / Física)</div>
+    <div>Visto Liderança Doca</div>
+  </div>
+</div>
+
+<script>
+// Ajustar data/hora atual
+const now = new Date();
+now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+document.getElementById('in_datahora').value = now.toISOString().slice(0,16);
+
+function addRow(d='', e='', q='', av='Não', obs='') {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td><input type="text" class="i_desc" value="${d}" placeholder="Ex: Arroz fardo papelão"></td>
+    <td><input type="text" class="i_emb" value="${e}" placeholder="Ex: CX, FD"></td>
+    <td><input type="number" class="i_qtd" value="${q}"></td>
+    <td>
+      <select class="i_avaria" onchange="toggleObs(this)">
+        <option ${av==='Não'?'selected':''}>Não</option>
+        <option ${av==='Sim'?'selected':''}>Sim</option>
+      </select>
+    </td>
+    <td><input type="text" class="i_obs" value="${obs}" placeholder="Detalhar rasgo, umidade..." ${av==='Não'?'disabled':''}></td>
+    <td><button class="btn-icon" onclick="removeRow(this)">X</button></td>
+  `;
+  document.getElementById('itemsBody').appendChild(tr);
+}
+
+function toggleObs(select) {
+  const obsInput = select.parentNode.nextElementSibling.querySelector('.i_obs');
+  if(select.value === 'Sim') {
+    obsInput.disabled = false;
+    obsInput.focus();
+  } else {
+    obsInput.disabled = true;
+    obsInput.value = '';
+  }
+}
+
+function removeRow(btn) { btn.parentNode.parentNode.remove(); }
+
+function gerarDocumento() {
+  document.getElementById('out_conf').innerText = document.getElementById('in_conferente').value;
+  document.getElementById('out_placa').innerText = document.getElementById('in_placa').value;
+  document.getElementById('out_doca').innerText = document.getElementById('in_doca').value;
+  
+  let dh = document.getElementById('in_datahora').value.replace('T', ' às ');
+  document.getElementById('out_dh').innerText = dh;
+  document.getElementById('out_lacre').innerText = document.getElementById('in_lacre').value;
+
+  const outBody = document.getElementById('out_table_body');
+  outBody.innerHTML = '';
+  const rows = document.querySelectorAll('#itemsBody tr');
+  rows.forEach((row) => {
+    const desc = row.querySelector('.i_desc').value;
+    const emb = row.querySelector('.i_emb').value;
+    const qtd = row.querySelector('.i_qtd').value;
+    const avaria = row.querySelector('.i_avaria').value;
+    const obs = row.querySelector('.i_obs').value;
+    
+    if(desc.trim()!==''){
+      let txObs = avaria === 'Sim' ? `<strong style="color:red">[AVARIA] ${obs}</strong>` : 'OK - Sem anomalia visual aparente';
+      outBody.innerHTML += `<tr><td>${desc}</td><td>${emb}</td><td style="text-align:center; font-weight:bold; font-size:16px;">${qtd}</td><td>${txObs}</td></tr>`;
+    }
+  });
+
+  document.getElementById('systemView').style.display = 'none';
+  document.getElementById('documentView').style.display = 'block';
+  document.getElementById('btnPrint').style.display = 'block';
+  document.getElementById('btnBack').style.display = 'block';
+}
+
+function voltarSistema() {
+  document.getElementById('systemView').style.display = 'block';
+  document.getElementById('documentView').style.display = 'none';
+  document.getElementById('btnPrint').style.display = 'none';
+  document.getElementById('btnBack').style.display = 'none';
+}
+
+window.onload = function() {
+  addRow("Arroz Rosalito Premium", "Fardo", "", "Não", "");
+  addRow("Arroz Rosalito Integral", "Fardo", "", "Não", "");
+  addRow("Farinha Mand. Bacon", "Fardo", "", "Não", "");
+  addRow("Farinha Milho Ceb/Alho", "Fardo", "", "Sim", "Embalagem Rota BOPP");
+  addRow("Feijão Rosalito Preto", "Fardo Papelão", "", "Sim", "Sinal de Umidade Base");
+  addRow("Item Não Identificado Extra", "Pacote", "", "Não", "");
+};
+</script>
+</body>
+</html>
